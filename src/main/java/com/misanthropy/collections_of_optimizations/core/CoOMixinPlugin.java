@@ -35,7 +35,7 @@ public class CoOMixinPlugin implements IMixinConfigPlugin {
     private static final String ELYSIUM_DISPATCH_OWNER = "com/misanthropy/collections_of_optimizations/core/ElysiumSoundTransformers";
     private static final String MIXIN_MERGED_DESC = "Lorg/spongepowered/asm/mixin/transformer/meta/MixinMerged;";
 
-    private static final Map<String, String> GROUP_TO_MODID = Map.ofEntries(
+    private static final Map<String, String> GROUP_TO_MODID = Map.<String, String>ofEntries(
             Map.entry("radium", "radium"),
             Map.entry("mekanism", "mekanism"),
             Map.entry("curios", "curios"),
@@ -282,7 +282,7 @@ public class CoOMixinPlugin implements IMixinConfigPlugin {
     );
 
     private static final Map<String, String> GROUP_EXACT_VERSION = Map.of(
-            "radium", "0.14.4+git.53d76d5",
+            "radium", "0.12.4+git.26c9d8e,0.14.4+git.53d76d5,0.15.0+git.626588c",
             "cataclysm", "3.16,3.31",
             "lionfishapi", "2.8,3.0",
             "immersiveweathering", "1.20.1-2.0.5",
@@ -292,7 +292,7 @@ public class CoOMixinPlugin implements IMixinConfigPlugin {
             "roacw", "1.2.4"
     );
 
-    private static final Map<String, String> GROUP_VERIFIED_VERSION = Map.ofEntries(
+    private static final Map<String, String> GROUP_VERIFIED_VERSION = Map.<String, String>ofEntries(
             Map.entry("radium", "0.15.0+git.626588c"),
             Map.entry("mekanism", "10.4.16"),
             Map.entry("curios", "5.14.1+1.20.1"),
@@ -503,6 +503,10 @@ public class CoOMixinPlugin implements IMixinConfigPlugin {
     );
 
     private static final Map<String, String[]> MIXIN_EXACT_VERSION = Map.ofEntries(
+            Map.entry("radium.MixinRadiumPartEntityCollisions", new String[]{"radium", "0.12.4+git.26c9d8e", "0.14.4+git.53d76d5"}),
+            Map.entry("radium.MixinRadiumEntityTouchableFlag", new String[]{"radium", "0.12.4+git.26c9d8e", "0.14.4+git.53d76d5"}),
+            Map.entry("radium.MixinRadiumHashPaletteCopy", new String[]{"radium", "0.12.4+git.26c9d8e", "0.14.4+git.53d76d5"}),
+            Map.entry("radium.MixinRadiumBorderListeners", new String[]{"radium", "0.12.4+git.26c9d8e", "0.14.4+git.53d76d5"}),
             Map.entry("create.MixinContraptionCollisionUnion", new String[]{"create", "6.0.8"}),
             Map.entry("species.MixinSpeciesRenderListener", new String[]{"species", "3.5"}),
             Map.entry("species.MixinSpeciesLimpetScareScan", new String[]{"species", "3.5"}),
