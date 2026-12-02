@@ -24,10 +24,6 @@ public abstract class MixinAreaThreadLocalCache {
     @Final
     private int mask;
 
-    @Shadow
-    @Final
-    private PixelTransformer operator;
-
     @Unique
     private ThreadLocal<long[]> coo$slots;
 
@@ -52,7 +48,7 @@ public abstract class MixinAreaThreadLocalCache {
         if (slots[idx] == key) {
             return (int) slots[idx + 1];
         }
-        int value = this.operator.apply(x, z);
+        int value = original.call(x, z);
         slots[idx] = key;
         slots[idx + 1] = value;
         return value;

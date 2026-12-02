@@ -1,6 +1,8 @@
 package com.misanthropy.collections_of_optimizations.core;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeManager;
@@ -16,7 +18,7 @@ import java.util.List;
 
 public final class CelestialCoreTransformScan {
 
-    private static final String RECIPE_CLASS = "com.xiaoyue.celestial_core.content.recipes.TransformationRecipe";
+    private static final ResourceLocation RECIPE_TYPE = new ResourceLocation("celestial_core", "transformation");
 
     private static final Object LOCK = new Object();
 
@@ -111,11 +113,14 @@ public final class CelestialCoreTransformScan {
             IdentityHashMap<Object, Block> byRecipe = new IdentityHashMap<>();
             Field field = null;
             for (Recipe<?> recipe : recipes) {
-                if (recipe == null || !RECIPE_CLASS.equals(recipe.getClass().getName())) {
+                if (recipe == null || !RECIPE_TYPE.equals(BuiltInRegistries.RECIPE_TYPE.getKey(recipe.getType()))) {
                     continue;
                 }
                 if (field == null) {
-                    field = recipe.getClass().getField("stat");
+                    field = blockField(recipe.getClass());
+                    if (field == null) {
+                        return null;
+                    }
                 }
                 Object value = field.get(recipe);
                 if (value instanceof Block block) {
@@ -129,6 +134,15 @@ public final class CelestialCoreTransformScan {
         } catch (Throwable t) {
             return null;
         }
+    }
+
+    private static Field blockField(Class<?> type) {
+        for (Field field : type.getFields()) {
+            if (field.getType() == Block.class) {
+                return field;
+            }
+        }
+        return null;
     }
 
     private static final class Snapshot {

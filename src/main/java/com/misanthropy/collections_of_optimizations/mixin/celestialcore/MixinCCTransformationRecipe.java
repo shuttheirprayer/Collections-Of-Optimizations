@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(targets = "com.xiaoyue.celestial_core.content.recipes.TransformationRecipe", remap = false)
+@Mixin(targets = "com.xiaoyue.celestial_core.content.recipes.FluidTransformationRecipe", remap = false)
 public abstract class MixinCCTransformationRecipe {
 
     @Inject(

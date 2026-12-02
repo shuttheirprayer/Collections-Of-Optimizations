@@ -4,9 +4,17 @@ import com.misanthropy.collections_of_optimizations.CoOConfig;
 import com.misanthropy.collections_of_optimizations.Collections_of_optimizations;
 import com.misanthropy.collections_of_optimizations.worldgen.iafden.IafDenPiece;
 import com.misanthropy.collections_of_optimizations.worldgen.iafden.IafDenStructure;
+import java.nio.file.Path;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.PathPackResources;
+import net.minecraft.server.packs.repository.Pack;
+import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
+import net.minecraftforge.event.AddPackFindersEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.registries.DeferredRegister;
@@ -32,14 +40,29 @@ public final class IafDenRegistry {
     }
 
     public static void register() {
-        STRUCTURE_TYPES.register(FMLJavaModLoadingContext.get().getModEventBus());
-        PIECE_TYPES.register(FMLJavaModLoadingContext.get().getModEventBus());
+        IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
+        STRUCTURE_TYPES.register(bus);
+        PIECE_TYPES.register(bus);
+        bus.addListener(IafDenRegistry::addDenPack);
+    }
+
+    private static void addDenPack(AddPackFindersEvent event) {
+        if (event.getPackType() != PackType.SERVER_DATA || !isPortInstalled()) {
+            return;
+        }
+        Path root = ModList.get().getModFileById(Collections_of_optimizations.MODID).getFile().findResource("iaf_dens");
+        Pack pack = Pack.readMetaAndCreate(Collections_of_optimizations.MODID + ":iaf_dens", Component.literal("Ice and Fire dragon dens"), true,
+                id -> new PathPackResources(id, root, true), PackType.SERVER_DATA, Pack.Position.TOP, PackSource.BUILT_IN);
+        if (pack != null) {
+            event.addRepositorySource(consumer -> consumer.accept(pack));
+        }
     }
 
     public static boolean isPortActive() {
-        if (!CoOConfig.iafdragonfixStructureDens) {
-            return false;
-        }
+        return CoOConfig.iafdragonfixStructureDens && isPortInstalled();
+    }
+
+    private static boolean isPortInstalled() {
         if (portInstalled == null) {
             portInstalled = ModList.get().isLoaded("iceandfire") && !ModList.get().isLoaded("iafdragonfix");
             if (portInstalled) {
