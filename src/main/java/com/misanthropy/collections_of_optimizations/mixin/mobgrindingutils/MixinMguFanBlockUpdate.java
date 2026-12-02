@@ -59,6 +59,9 @@ public abstract class MixinMguFanBlockUpdate {
     @Unique
     private float coo$lastZNeg;
 
+    @Unique
+    private BlockState coo$lastBlockState;
+
     @WrapOperation(
             method = "setAABBWithModifiers()V",
             at = @At(
@@ -81,7 +84,8 @@ public abstract class MixinMguFanBlockUpdate {
                 && coo$lastZPos == zPos
                 && coo$lastXNeg == xNeg
                 && coo$lastYNeg == yNeg
-                && coo$lastZNeg == zNeg) {
+                && coo$lastZNeg == zNeg
+                && coo$lastBlockState == newState) {
             return;
         }
         coo$syncPrimed = true;
@@ -92,6 +96,7 @@ public abstract class MixinMguFanBlockUpdate {
         coo$lastXNeg = xNeg;
         coo$lastYNeg = yNeg;
         coo$lastZNeg = zNeg;
+        coo$lastBlockState = newState;
         original.call(level, pos, oldState, newState, flags);
     }
 }
