@@ -426,7 +426,7 @@ public class CoOMixinPlugin implements IMixinConfigPlugin {
             Map.entry("easyvillagers", "1.20.1-1.1.23"),
             Map.entry("manybows", "4.2.3"),
             Map.entry("immersivearmors", "1.7.2+1.20.1"),
-            Map.entry("immersiveoptimization", "0.2.0"),
+            Map.entry("immersiveoptimization", "0.3.0"),
             Map.entry("chunksending", "1.20.1-4.1"),
             Map.entry("starcatcher", "3.1.4.6-FORGE-1.20.1"),
             Map.entry("textanimator", "2.5.4"),
@@ -509,7 +509,6 @@ public class CoOMixinPlugin implements IMixinConfigPlugin {
             Map.entry("radium.MixinRadiumBorderListeners", new String[]{"radium", "0.12.4+git.26c9d8e", "0.14.4+git.53d76d5"}),
             Map.entry("create.MixinContraptionCollisionUnion", new String[]{"create", "6.0.8"}),
             Map.entry("species.MixinSpeciesRenderListener", new String[]{"species", "3.5"}),
-            Map.entry("species.MixinSpeciesLimpetScareScan", new String[]{"species", "3.5"}),
             Map.entry("cbc.MixinCbcAutocannonSeat", new String[]{"createbigcannons", "5.11.4"}),
             Map.entry("goety.MixinGoetyGlowGate", new String[]{"goety", "2.5.60.2"}),
             Map.entry("goetydelight.MixinEntityVisualEffects", new String[]{"goetydelight", "1.5.0fix4"}),
@@ -517,8 +516,8 @@ public class CoOMixinPlugin implements IMixinConfigPlugin {
             Map.entry("goetydelight.MixinScreenSpaceDepthEffectPostProcessor", new String[]{"goetydelight", "1.5.0fix4"}),
             Map.entry("goetydelight.MixinDisplaySkinBytes", new String[]{"goetydelight", "1.5.3"}),
             Map.entry("cataclysm.MixinCataclysmMonstrosityBlockBreaking", new String[]{"cataclysm", "3.16"}),
-            Map.entry("geckolib.MixinAnimationControllerKeyframes", new String[]{"geckolib", "4.8.4"}),
-            Map.entry("geckolib.MixinBakedAnimationsAdapterShare", new String[]{"geckolib", "4.8.4"}),
+            Map.entry("geckolib.MixinAnimationControllerKeyframes", new String[]{"geckolib", "4.8.4", "4.8.5", "4.8.6"}),
+            Map.entry("geckolib.MixinBakedAnimationsAdapterShare", new String[]{"geckolib", "4.8.4", "4.8.5", "4.8.6"}),
             Map.entry("quark.MixinItemStackCapturedAttributes", new String[]{"quark", "4.0-462"}),
             Map.entry("subtleeffects.MixinBubbleParticleTint", new String[]{"subtle_effects", "1.15.0", "1.15.1-hotfix.1"}),
             Map.entry("subtleeffects.MixinChestTickerDryChest", new String[]{"subtle_effects", "1.15.0", "1.15.1-hotfix.1"}),
@@ -577,6 +576,7 @@ public class CoOMixinPlugin implements IMixinConfigPlugin {
                     "ftbchunks.MixinRenderMapImageTask"),
             "papi", Set.of("jei.MixinRecipeTransferManager"),
             "quark", Set.of("apothicattributes.MixinApothReplacedTooltipModifiers"),
+            "botania", Set.of("vanilla.MixinItemEntityIdle"),
             "bons_and_furious", BonsAndFuriousOverlap.MIXINS
     );
 

@@ -75,6 +75,8 @@ public final class IdleEntities {
             return !method.isBridge() && !method.isSynthetic();
         } catch (NoSuchMethodException e) {
             return false;
+        } catch (RuntimeException | LinkageError e) {
+            return true;
         }
     }
 

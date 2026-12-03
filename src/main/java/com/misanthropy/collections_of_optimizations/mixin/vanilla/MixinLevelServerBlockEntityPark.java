@@ -106,7 +106,8 @@ public abstract class MixinLevelServerBlockEntityPark {
                 }
                 ScheduledTicker scheduled = ticker instanceof ScheduledTicker cast ? cast : null;
                 if (scheduled == null) {
-                    if (this.shouldTickBlocksAt(ticker.getPos())) {
+                    BlockPos pos = ticker.getPos();
+                    if (pos != null && this.shouldTickBlocksAt(pos)) {
                         ticker.tick();
                     }
                 } else {

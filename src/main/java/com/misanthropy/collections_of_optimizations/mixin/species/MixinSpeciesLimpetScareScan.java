@@ -32,6 +32,9 @@ public abstract class MixinSpeciesLimpetScareScan {
     )
     private List<Player> coo$leanScareScan(Level level, Class<Player> type, AABB box, Predicate<? super Player> filter, Operation<List<Player>> original) {
         int interval = CoOConfig.speciesLimpetScareScanInterval;
+        if (level.isClientSide()) {
+            return original.call(level, type, box, filter);
+        }
         if (interval <= 1) {
             this.coo$scareScanCooldown = 0;
             return original.call(level, type, box, filter);

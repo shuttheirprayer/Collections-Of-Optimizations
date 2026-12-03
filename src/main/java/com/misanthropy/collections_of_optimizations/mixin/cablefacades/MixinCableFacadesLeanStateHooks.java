@@ -51,11 +51,11 @@ public abstract class MixinCableFacadesLeanStateHooks {
         if (CoOConfig.cablefacadesSkipGuardWhenEmpty && !(getter instanceof ServerLevel) && !CableFacadePresence.any()) {
             return null;
         }
-        if (CoOConfig.cablefacadesCacheServerFacadeData && getter instanceof ServerLevel serverLevel) {
-            return CableFacadeServerData.lookup(serverLevel, pos);
-        }
         if (coo$facadeGuard.get()) {
             return null;
+        }
+        if (CoOConfig.cablefacadesCacheServerFacadeData && getter instanceof ServerLevel serverLevel) {
+            return CableFacadeServerData.lookup(serverLevel, pos);
         }
         coo$facadeGuard.set(Boolean.TRUE);
         try {

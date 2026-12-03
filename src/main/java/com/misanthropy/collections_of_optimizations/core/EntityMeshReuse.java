@@ -4,6 +4,7 @@ import com.misanthropy.collections_of_optimizations.CoOConfig;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
 import com.mojang.logging.LogUtils;
 import net.caffeinemc.mods.sodium.api.util.NormI8;
@@ -33,6 +34,7 @@ import java.lang.reflect.Field;
 import java.nio.ByteBuffer;
 import java.util.Collections;
 import java.util.IdentityHashMap;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -56,6 +58,8 @@ public final class EntityMeshReuse {
     private static final int SLOTS = 12;
     private static final int M_POS = 1, M_COLOR = 2, M_UV = 4, M_OVERLAY = 8, M_LIGHT = 16, M_NORMAL = 32, M_BULK = 64;
 
+    private static final int[] NATURAL_ORDER = {M_POS, M_COLOR, M_UV, M_OVERLAY, M_LIGHT, M_NORMAL};
+    private static final Map<VertexFormat, int[]> PART_ORDER = new IdentityHashMap<>();
     private static final Set<EntityType<?>> UNSAFE = Collections.newSetFromMap(new IdentityHashMap<>());
     private static final Set<BlockEntityType<?>> UNSAFE_BLOCK_ENTITIES = Collections.newSetFromMap(new IdentityHashMap<>());
     private static final Recorder RECORDER = new Recorder();
@@ -399,6 +403,26 @@ public final class EntityMeshReuse {
             }
         }
 
+        private static int[] partOrder(VertexFormat format) {
+            return PART_ORDER.computeIfAbsent(format, f -> {
+                int[] parts = new int[f.getElements().size()];
+                int n = 0;
+                for (VertexFormatElement element : f.getElements()) {
+                    int part = switch (element.getUsage()) {
+                        case POSITION -> M_POS;
+                        case COLOR -> M_COLOR;
+                        case NORMAL -> M_NORMAL;
+                        case UV -> element.getIndex() == 0 ? M_UV : element.getIndex() == 1 ? M_OVERLAY : element.getIndex() == 2 ? M_LIGHT : 0;
+                        default -> 0;
+                    };
+                    if (part != 0) {
+                        parts[n++] = part;
+                    }
+                }
+                return n == 0 ? NATURAL_ORDER : java.util.Arrays.copyOf(parts, n);
+            });
+        }
+
         private static void decode(VertexConsumer consumer, VertexFormatDescription format, long target, int count) {
             int stride = format.stride();
             int position = format.getElementOffset(CommonVertexAttribute.POSITION);
@@ -435,6 +459,7 @@ public final class EntityMeshReuse {
 
         private void replayGeneric(VertexConsumer consumer, int s, Matrix4f delta, Matrix3f deltaNormal) {
             int[] data = generic;
+            int[] order = partOrder(types[s].format());
             int end = starts[s] + counts[s] * SLOTS;
             for (int i = starts[s]; i < end; i += SLOTS) {
                 int mask = data[i + 11];
@@ -456,23 +481,18 @@ public final class EntityMeshReuse {
                             (((color >>> 16) & 0xFF) + 0.5F) / 255.0F, ((color >>> 24) + 0.5F) / 255.0F, Float.intBitsToFloat(data[i + 4]), Float.intBitsToFloat(data[i + 5]), data[i + 6], data[i + 7], tx, ty, tz);
                     continue;
                 }
-                if ((mask & M_POS) != 0) {
-                    consumer.vertex(x, y, z);
-                }
-                if ((mask & M_COLOR) != 0) {
-                    consumer.color(color & 0xFF, (color >>> 8) & 0xFF, (color >>> 16) & 0xFF, color >>> 24);
-                }
-                if ((mask & M_UV) != 0) {
-                    consumer.uv(Float.intBitsToFloat(data[i + 4]), Float.intBitsToFloat(data[i + 5]));
-                }
-                if ((mask & M_OVERLAY) != 0) {
-                    consumer.overlayCoords(data[i + 6] & 0xFFFF, data[i + 6] >>> 16);
-                }
-                if ((mask & M_LIGHT) != 0) {
-                    consumer.uv2(data[i + 7] & 0xFFFF, data[i + 7] >>> 16);
-                }
-                if ((mask & M_NORMAL) != 0) {
-                    consumer.normal(tx, ty, tz);
+                for (int part : order) {
+                    if ((mask & part) == 0) {
+                        continue;
+                    }
+                    switch (part) {
+                        case M_POS -> consumer.vertex(x, y, z);
+                        case M_COLOR -> consumer.color(color & 0xFF, (color >>> 8) & 0xFF, (color >>> 16) & 0xFF, color >>> 24);
+                        case M_UV -> consumer.uv(Float.intBitsToFloat(data[i + 4]), Float.intBitsToFloat(data[i + 5]));
+                        case M_OVERLAY -> consumer.overlayCoords(data[i + 6] & 0xFFFF, data[i + 6] >>> 16);
+                        case M_LIGHT -> consumer.uv2(data[i + 7] & 0xFFFF, data[i + 7] >>> 16);
+                        default -> consumer.normal(tx, ty, tz);
+                    }
                 }
                 consumer.endVertex();
             }

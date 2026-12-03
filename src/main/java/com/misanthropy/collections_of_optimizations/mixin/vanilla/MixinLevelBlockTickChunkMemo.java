@@ -27,7 +27,7 @@ public abstract class MixinLevelBlockTickChunkMemo {
 
     @WrapOperation(method = "tickBlockEntities", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;shouldTickBlocksAt(Lnet/minecraft/core/BlockPos;)Z"))
     private boolean coo$memoTickChunk(Level level, BlockPos pos, Operation<Boolean> original) {
-        if (!CoOConfig.vanillaMemoBlockTickChunk) {
+        if (!CoOConfig.vanillaMemoBlockTickChunk || pos == null) {
             return original.call(level, pos);
         }
         long key = ChunkPos.asLong(pos.getX() >> 4, pos.getZ() >> 4);
