@@ -721,6 +721,8 @@
     "mgnflowers.MixinMgnLushFlowersPlacement"
   ],
   "client": [
+    "terracurio.MixinTerraCurioGravityEntity",
+    "terracurio.MixinTerraCurioGravityRenderer",
     "vanilla.MixinSpriteLoaderParallelMips",
     "vanilla.MixinReloadPrefetchStart",
     "vanilla.MixinLanguageManagerPrepared",
@@ -851,6 +853,7 @@
     "legendarymonsters.MixinLegendaryMonstersShakeScan",
     "goety.MixinGoetyShakeScan",
     "immediatelyfast.MixinBatchableBufferSource",
+    "immediatelyfast.MixinBufferBuilderPool",
     "modernfix.MixinJEIRuntimeCapturer",
     "cosmeticarmor.MixinPlayerCosArmorQueue",
     "cosmeticarmor.MixinPlayerRenderHandler",
@@ -915,6 +918,7 @@
     "ftbchunks.MixinFTBChunksMapWriting",
     "ftbchunks.MixinMapRegionImageGen",
     "ftbchunks.MixinRenderMapImageTask",
+    "ftbchunks.MixinMapRegionReadOutsideLock",
     "jei.MixinRecipeTransferManager",
     "ftbxmodcompat.MixinWaystonesMapIcons",
     "geckolib.MixinGeoRenderer",
@@ -944,6 +948,7 @@
     "emf.MixinMathExpressionParserTokens",
     "etf.MixinRandomPropertyException",
     "etf.EtfManagerAccessor",
+    "etf.MixinEtfTextureMemo",
     "geckolib.MixinMolangParserNumbers",
     "geckolib.MixinBakedAnimationsAdapterShare",
     "ldlib.MixinLDLMetadataSection",

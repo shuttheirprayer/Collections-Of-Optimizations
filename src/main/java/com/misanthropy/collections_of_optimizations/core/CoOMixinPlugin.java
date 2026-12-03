@@ -777,6 +777,10 @@ public class CoOMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        return willApply(mixinClassName);
+    }
+
+    public static boolean willApply(String mixinClassName) {
         if (!mixinClassName.startsWith(MIXIN_PACKAGE)) {
             return true;
         }

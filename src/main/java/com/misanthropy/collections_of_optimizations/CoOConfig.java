@@ -106,6 +106,7 @@ public final class CoOConfig {
     public static boolean immediatelyfastReuseFallbackSets = true;
     public static boolean immediatelyfastSkipIdleLayers = true;
     public static boolean immediatelyfastMemoLayerOrder = true;
+    public static boolean immediatelyfastPoolCursor = true;
 
     public static boolean modernfixFastRepresentedTabs = true;
 
@@ -125,6 +126,7 @@ public final class CoOConfig {
     public static boolean mekanismSkipEmptyRadiationScan = true;
     public static boolean etfStacklessPropertyExceptions = true;
     public static boolean etfWarmTextures = true;
+    public static boolean etfTextureMemo = true;
 
     public static boolean shouldersurfingSkipIdleCrosshairPick = true;
     public static double shouldersurfingCameraSweepStep = 0.125;
@@ -321,6 +323,7 @@ public final class CoOConfig {
     public static boolean ftbchunksFastRegionWrite = true;
     public static boolean ftbchunksMemoMinimapRegions = true;
     public static boolean ftbchunksCoalesceMinimapUploads = true;
+    public static boolean ftbchunksReadOutsideLock = true;
 
     public static boolean jeiWeakUnsupportedContainers = true;
     public static boolean jeiReleaseFakeMenus = true;
@@ -1392,6 +1395,9 @@ public final class CoOConfig {
         gate(builder
                 .comment("Remember the draw order of each batched layer instead of working it out again inside the sort every time a batch is drawn. The order only depends on the layer's texture and name, which never change, and working it out cut texture paths into new strings, so drawing the batched entities of a busy scene made megabytes of garbage a second. Same order as before.")
                 .define("memoLayerOrder", true), v -> immediatelyfastMemoLayerOrder = v);
+        gate(builder
+                .comment("Hand out spare batch buffers from where the last one was found instead of walking the whole pool from the start every time. Each mob texture drawn in a frame takes its own buffer from the pool, and every request stepped over all the buffers already handed out that frame, so a fight with many mob types spent more time searching the pool the more it had already drawn. Same buffers, same cleanup. Client.")
+                .define("poolCursor", true), v -> immediatelyfastPoolCursor = v);
         builder.pop();
 
         builder.comment("ModernFix patches.").push("modernfix");
@@ -2006,6 +2012,9 @@ public final class CoOConfig {
         gate(builder
                 .comment("Send the minimap to the GPU in at most four pieces instead of 225 tiny ones, and skip tiles whose picture has not changed. Every time you cross a chunk border or a map region finishes redrawing, the minimap is rebuilt by uploading its 15 by 15 chunk tiles one 16 pixel square at a time, about seven GL calls each, even though neighbouring tiles come from the same region picture and most of them did not change at all. With this on, each run of tiles that comes from one region picture goes up as a single rectangle, and a tile is skipped when the texture already holds exactly that piece of that picture and the region has not been redrawn since. While a region is still being drawn in the background every rebuild uploads it like before, so the minimap and the chunk claim screen look exactly the same, they just cost less. Turn it off for stock behaviour.")
                 .define("coalesceMinimapUploads", true), v -> ftbchunksCoalesceMinimapUploads = v);
+        gate(builder
+                .comment("Read a map region file from disk before taking FTB Chunks' one shared map lock, not while holding it. The minimap on your screen takes that same lock every frame, so each region read (about 100 ms of unzipping five pictures) froze the game, four or more times right after joining a world and again whenever you reach a new region. The finished data is handed over under the lock, and if two threads read the same region at once the first one wins.")
+                .define("readOutsideLock", true), v -> ftbchunksReadOutsideLock = v);
         gate(builder
                 .comment("Stop FTB Chunks recording map data entirely. No chunk is scanned when it arrives from the server, no block change is re-rendered, and nothing new is written to disk. Turn this on only if another map mod is doing the job. Already recorded regions still load and display.")
                 .define("disableMapWriting", false), v -> ftbchunksDisableMapWriting = v);
@@ -3631,6 +3640,9 @@ public final class CoOConfig {
         gate(builder
                 .comment("Remember which mob textures Entity Texture Features has looked at and prepare them again at the title screen on the next launch, a couple of milliseconds per tick, instead of the first time each mob comes into view. Preparing a texture looks up its random, emissive, blinking and enchanted variants in every resource pack, which froze the game for 20 to 60 ms when walking into a village or a fight full of mob types not seen yet this session. The list is config/collections_of_optimizations/warm-etf.txt. Client.")
                 .define("warmTextures", true), v -> etfWarmTextures = v);
+        gate(builder
+                .comment("Remember the texture Entity Texture Features made for each mob texture and hand the same one back. Its own cache missed for some textures every time a buffer was opened for them, so in a fight it built new texture records every frame, each one checking for variants again. Cleared with the mod's own reset on a resource reload. Client.")
+                .define("textureMemo", true), v -> etfTextureMemo = v);
         builder.pop();
 
         builder.comment("Async Particles patches.").push("asyncparticles");
