@@ -10,6 +10,9 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 public final class ListenerGuards {
 
@@ -37,7 +40,13 @@ public final class ListenerGuards {
     public record Guard(int value, int test, String owner, String name) {
     }
 
+    private static final Map<Method, Optional<List<Guard>>> ANALYZED = new ConcurrentHashMap<>();
+
     public static List<Guard> analyze(Method method) {
+        return ANALYZED.computeIfAbsent(method, m -> Optional.ofNullable(read(m))).orElse(null);
+    }
+
+    private static List<Guard> read(Method method) {
         try {
             Class<?> owner = method.getDeclaringClass();
             ClassLoader loader = owner.getClassLoader();

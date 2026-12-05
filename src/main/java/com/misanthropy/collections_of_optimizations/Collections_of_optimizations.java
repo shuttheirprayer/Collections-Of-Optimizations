@@ -103,6 +103,7 @@ public class Collections_of_optimizations {
         CameraShakeScanCache.register();
         ClientLevelRelease.register();
         if (FMLEnvironment.dist == Dist.CLIENT) {
+            javax.imageio.ImageIO.setUseCache(false);
             WarmClasses.register();
             if (ModList.get().getModContainerById("flywheel").filter(mod -> mod.getModInfo().getVersion().getMajorVersion() >= 1).isPresent()) {
                 com.misanthropy.collections_of_optimizations.core.FlywheelWarm.register();

@@ -16,6 +16,7 @@ import org.objectweb.asm.tree.*;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
+import java.nio.file.Files;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -538,7 +539,6 @@ public class CoOMixinPlugin implements IMixinConfigPlugin {
 
     private static final Map<String, String[]> MIXIN_CONFLICTS = Map.ofEntries(
             Map.entry("vanilla.MixinBeardifierReach", new String[]{"generator_accelerator"}),
-            Map.entry("vanilla.MixinClimateRTreeFlatSearch", new String[]{"fastchunkgen"}),
             Map.entry("vanilla.MixinRenderTargetLeakFree", new String[]{"gpumemleakfix"}),
             Map.entry("immersiveweathering.MixinAreaCheck", new String[]{"iwt"}),
             Map.entry("immersiveweathering.MixinBlockGrowthHandler", new String[]{"iwt"}),
@@ -857,6 +857,9 @@ public class CoOMixinPlugin implements IMixinConfigPlugin {
                 }
             }
         }
+        if (remainder.equals("vanilla.MixinClimateRTreeFlatSearch") && modHasResource("fastchunkgen", "com/misanthropy/fastchunkgen/opts/worldgen/vanilla/mixin/climate/MixinRTree.class")) {
+            return false;
+        }
         String[] mixinConflicts = MIXIN_CONFLICTS.get(remainder);
         if (mixinConflicts != null) {
             for (String conflict : mixinConflicts) {
@@ -985,6 +988,15 @@ public class CoOMixinPlugin implements IMixinConfigPlugin {
             }
         }
         return false;
+    }
+
+    private static boolean modHasResource(String modId, String path) {
+        try {
+            ModFileInfo modFile = LoadingModList.get().getModFileById(modId);
+            return modFile != null && Files.exists(modFile.getFile().findResource(path.split("/")));
+        } catch (Throwable throwable) {
+            return false;
+        }
     }
 
     private static synchronized boolean isModPresent(String modId) {
