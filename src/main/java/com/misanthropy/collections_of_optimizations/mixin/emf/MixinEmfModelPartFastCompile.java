@@ -2,6 +2,7 @@ package com.misanthropy.collections_of_optimizations.mixin.emf;
 
 import com.misanthropy.collections_of_optimizations.CoOConfig;
 import com.misanthropy.collections_of_optimizations.core.CubeVertices;
+import com.misanthropy.collections_of_optimizations.core.EmbeddiumCuboids;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import me.jellysquid.mods.sodium.client.model.ModelCuboidAccessor;
@@ -40,7 +41,7 @@ public abstract class MixinEmfModelPartFastCompile {
                 holder.coo$cubeVertices().emit(pose, writer, light, overlay, color);
                 continue;
             }
-            ModelCuboid cuboid = ((ModelCuboidAccessor) cube).embeddium$getSimpleCuboid();
+            ModelCuboid cuboid = EmbeddiumCuboids.AVAILABLE ? ((ModelCuboidAccessor) cube).embeddium$getSimpleCuboid() : null;
             if (cuboid == null) {
                 cube.compile(pose, consumer, light, overlay, red, green, blue, alpha);
                 continue;
