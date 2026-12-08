@@ -2,6 +2,7 @@ package com.misanthropy.collections_of_optimizations.mixin.geckolib;
 
 import com.misanthropy.collections_of_optimizations.CoOConfig;
 import com.misanthropy.collections_of_optimizations.core.GeckoFastCube;
+import com.misanthropy.collections_of_optimizations.core.GeckoGlowMask;
 import com.misanthropy.collections_of_optimizations.core.GeckoScratch;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -23,19 +24,26 @@ public interface MixinGeoRenderer {
     @Overwrite(remap = false)
     default void renderCube(PoseStack poseStack, GeoCube cube, VertexConsumer buffer, int packedLight, int packedOverlay,
                             float red, float green, float blue, float alpha) {
+        boolean renderThread = Minecraft.getInstance().isSameThread();
+        int litQuads = renderThread ? GeckoGlowMask.litQuads(cube) : GeckoGlowMask.ALL_QUADS;
+        if (litQuads == 0) {
+            return;
+        }
         RenderUtils.translateToPivotPoint(poseStack, cube);
         RenderUtils.rotateMatrixAroundCube(poseStack, cube);
         RenderUtils.translateAwayFromPivotPoint(poseStack, cube);
         Matrix3f normalisedPoseState = poseStack.last().normal();
         Matrix4f poseState = poseStack.last().pose();
 
-        if (CoOConfig.geckolibFastCubeWrite && Minecraft.getInstance().isSameThread()
-                && GeckoFastCube.tryRender(this, cube, poseState, normalisedPoseState, buffer, packedLight, packedOverlay, red, green, blue, alpha)) {
+        if (CoOConfig.geckolibFastCubeWrite && renderThread
+                && GeckoFastCube.tryRender(this, cube, poseState, normalisedPoseState, buffer, packedLight, packedOverlay, red, green, blue, alpha, litQuads)) {
             return;
         }
 
-        for (GeoQuad quad : cube.quads()) {
-            if (quad == null) {
+        GeoQuad[] quads = cube.quads();
+        for (int i = 0; i < quads.length; i++) {
+            GeoQuad quad = quads[i];
+            if (quad == null || (litQuads >>> i & 1) == 0) {
                 continue;
             }
             Vector3f normal = normalisedPoseState.transform(new Vector3f(quad.normal()));

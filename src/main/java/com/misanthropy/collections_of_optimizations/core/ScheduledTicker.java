@@ -15,6 +15,10 @@ public interface ScheduledTicker {
 
     void coo$spreadVerdict(byte verdict);
 
+    long coo$parkVerdict();
+
+    void coo$parkVerdict(long verdict);
+
     static long nextDue(Level level, long chunkKey, long now) {
         if (!(level instanceof ImmersiveBlockEntitySchedule.Holder holder)) {
             return now + 1L;

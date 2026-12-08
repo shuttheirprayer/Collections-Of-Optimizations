@@ -20,6 +20,19 @@ public abstract class MixinRebindableTickerSchedule implements ScheduledTicker {
     @Unique
     private byte coo$spreadVerdict;
 
+    @Unique
+    private long coo$parkVerdict = Long.MIN_VALUE;
+
+    @Override
+    public long coo$parkVerdict() {
+        return this.coo$parkVerdict;
+    }
+
+    @Override
+    public void coo$parkVerdict(long verdict) {
+        this.coo$parkVerdict = verdict;
+    }
+
     @Override
     public byte coo$spreadVerdict() {
         return this.coo$spreadVerdict;
@@ -55,5 +68,6 @@ public abstract class MixinRebindableTickerSchedule implements ScheduledTicker {
         this.coo$due = 0L;
         this.coo$chunkKey = Long.MIN_VALUE;
         this.coo$spreadVerdict = 0;
+        this.coo$parkVerdict = Long.MIN_VALUE;
     }
 }

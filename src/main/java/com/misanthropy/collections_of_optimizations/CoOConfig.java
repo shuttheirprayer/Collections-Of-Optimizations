@@ -657,6 +657,7 @@ public final class CoOConfig {
     public static boolean vanillaDeferAmbientParticles = true;
     public static boolean vanillaScheduleClientBlockEntities = true;
     public static boolean vanillaParkServerBlockEntities = true;
+    public static boolean vanillaUnparkOnTickingChange = true;
     public static boolean vanillaServerMobWarmup = true;
     public static boolean vanillaParallelMipmaps = true;
     public static boolean vanillaPrepareLanguage = true;
@@ -693,6 +694,7 @@ public final class CoOConfig {
     public static boolean vanillaDisableFlyingKick = true;
     public static boolean vanillaCacheModelPartLookups = true;
     public static boolean vanillaLeanKeyframeAnimation = true;
+    public static boolean vanillaSkipFadedKeyframeAnimations = true;
     public static boolean vanillaUniformSectionLookup = true;
     public static int vanillaDebugScreenRefreshMs = 100;
     public static boolean vanillaAxisAlignedRotation = true;
@@ -760,6 +762,7 @@ public final class CoOConfig {
     public static int simplyswordsConfigRereadInterval = 1000;
     public static boolean simplyswordsFastIncapacitatedCheck = true;
     public static boolean simplyswordsReusePityLootDeque = true;
+    public static boolean simplyswordsSkipSwarmScanWithoutBees = true;
 
     public static boolean apothicattributesSkipReplacedTooltipModifiers = true;
 
@@ -810,6 +813,22 @@ public final class CoOConfig {
 
     public static boolean opposingforceCacheStealthVisibility = true;
     public static boolean opposingforceSkipClientEffectTicks = true;
+
+    public static boolean hedgesbestiarySkipEggBlockSync = true;
+    public static boolean hedgesbestiaryFixFlyerNavigationLoop = true;
+    public static boolean hedgesbestiaryTemptCheckTameFirst = true;
+    public static boolean hedgesbestiaryCacheBeamRenderType = true;
+    public static int hedgesbestiaryTearacudaFleeScanInterval = 4;
+    public static int hedgesbestiaryHuntingScanSlowdown = 2;
+    public static boolean monsterexpansionSkipUnreadNearbyScan = true;
+    public static boolean monsterexpansionCaptureSceneOnDemand = true;
+    public static boolean monsterexpansionSkipPartLivingTickEvent = true;
+    public static boolean luminousbeastsSkipRedundantDimensionRefresh = true;
+    public static boolean luminousbeastsReuseModelLocations = true;
+    public static boolean luminousbeastsSkipForeignAnimationSync = true;
+    public static boolean luminousbeastsShareAnimationBuilds = true;
+    public static boolean luminousbeastsCullDarkGlowQuads = true;
+    public static boolean luminousbeastsCacheProcedureTags = true;
 
     public static boolean peyroscytheServerOnlyAuraScans = true;
     public static int peyroscytheAuraEffectApplyInterval = 10;
@@ -898,6 +917,7 @@ public final class CoOConfig {
     public static boolean fdbossesSkipKineticFieldCollision = true;
     public static boolean fdbossesSkipHellscapeSkyScan = true;
     public static boolean fdbossesLocalOnlyPhaseSphereTick = true;
+    public static boolean fdlibSweepSourcesOnSoundThread = true;
 
     public static int cnbCactemFollowElderScanInterval = 10;
     public static int cnbCactemBecomeElderScanInterval = 20;
@@ -3185,6 +3205,9 @@ public final class CoOConfig {
                 .comment("Run keyframe animations with plain loops. Vanilla allocates two capturing lambdas per animated bone and one more per animation channel, every entity every frame, which is a large part of the garbage the render thread produces. Output is identical, but a mod injecting into the middle of KeyframeAnimations.animate will not run while this is on.")
                 .define("leanKeyframeAnimation", true), v -> vanillaLeanKeyframeAnimation = v);
         gate(builder
+                .comment("Skip keyframe animations whose weight has faded to nothing. Every keyframe mob runs its walk cycle on every frame scaled by how fast it is moving, and mods that blend idle, sit or sleep animations run every one of them scaled by a fade weight, switched on or not. Neither weight ever gets back to zero once it has been used: it decays until it sticks at the smallest float there is, so a mob that has ever walked works out every bone of its walk animation forever while standing still, on the processor's slow path for tiny numbers, and adds nothing visible. Animations applied with a weight below one millionth are skipped, which moves a bone by less than a ten thousandth of a model pixel. Only animations made purely of the vanilla position, rotation and scale channels are skipped, since those only ever add the weighted value to the part. Client.")
+                .define("skipFadedKeyframeAnimations", true), v -> vanillaSkipFadedKeyframeAnimations = v);
+        gate(builder
                 .comment("Milliseconds between refreshes of the text on the F3 debug screen. Vanilla rebuilds every line on every frame drawn, which means looking up chunks, entities and the integrated server and formatting dozens of strings, and the mods that add their own lines run again each time too. The text is rebuilt at most this often instead and the last copy is shown in between, so lines from other mods stay and keep updating. The FPS line only changes once a second anyway. 0 rebuilds on every frame. Client.")
                 .defineInRange("debugScreenRefreshMs", 100, 0, 1000), 0, v -> vanillaDebugScreenRefreshMs = v);
         gate(builder
@@ -3266,6 +3289,9 @@ public final class CoOConfig {
                 .comment("On the server, stop visiting block entities whose chunk is not ticking blocks. With a big render distance most loaded chunks only hold still, yet every block entity in them was looked at every tick just to be told no. They are set aside per chunk and handed back the moment the chunk ticks again (or Immersive Optimization lets it tick), with nothing lost. They can tick in a different order relative to block entities of other chunks than before. Server.")
                 .define("parkServerBlockEntities", true), v -> vanillaParkServerBlockEntities = v);
         gate(builder
+                .comment("Only look through parked block entities again when the server's list of block ticking chunks has changed, and once a second as a safety net. Which chunks tick blocks only changes when that list changes, so a parked block entity still wakes up on the same tick its chunk starts ticking again, but standing still no longer checks every parked chunk on every tick. Needs parkServerBlockEntities.")
+                .define("unparkOnTickingChange", true), v -> vanillaUnparkOnTickingChange = v);
+        gate(builder
                 .comment("Once the server has started, load and link the classes of the mobs that spawn at night (read from every biome's monster spawn list) and the goal classes they create, on a low priority background thread. The first time a mob class is used the game has to verify it and mods patch it while the server tick waits, which showed up as the worst tick of the first night. Only loads classes: nothing is initialised and no mob is ever created. Server.")
                 .define("serverMobWarmup", true), v -> vanillaServerMobWarmup = v);
         gate(builder
@@ -3302,7 +3328,7 @@ public final class CoOConfig {
                 .comment("When the game runs far faster than a mob's pose needs to change, build each mob's model once every few frames and draw the same model again in between, moved to where the mob and the camera are this frame. At several hundred frames per second most of the frame goes into posing and building the same mobs again and again, and a screen can only show a new pose once per refresh, so each mob is rebuilt at least once per monitor refresh (at least 120 times a second) and only the frames in between reuse it. Below about twice the refresh rate, and with a shader pack, every frame builds every mob as before. Players, leashed or glowing mobs and any mob whose renderer draws outside the shared buffers are always built every frame. Client.")
                 .define("reuseEntityMeshes", true), v -> vanillaReuseEntityMeshes = v);
         gate(builder
-                .comment("The same as reuseEntityMeshes for block entities with a renderer, such as chests, banners, signs, statues and notice boards: each is built at least once per monitor refresh and drawn again from that build on the frames in between. Castles and villages hold hundreds of them, and drawing them is most of what a frame does there. Client.")
+                .comment("The same as reuseEntityMeshes for block entities with a renderer, such as chests, banners, signs, statues and notice boards: each is built at least once per monitor refresh, and once two builds in a row come out the same it is drawn again from that build on the frames in between. Anything that moves from frame to frame, like a spinning core, an opening chest or a mob spawner, is built every frame. Castles and villages hold hundreds of them, and drawing them is most of what a frame does there. Client.")
                 .define("reuseBlockEntityMeshes", true), v -> vanillaReuseBlockEntityMeshes = v);
         gate(builder
                 .comment("With reuseEntityMeshes on, a mob shorter than this many pixels on your screen gets a new pose half as often, and one under half this height a third as often. It still moves smoothly every frame; only its limbs and animation step a little less often, which is hard to see at that size. Worked out from the mob's size, its distance, your field of view and window height. Below twice the refresh rate only mobs under half this height are drawn this way, and never under 30 poses a second. 0 turns this off. Client.")
@@ -3496,6 +3522,9 @@ public final class CoOConfig {
         gate(builder
                 .comment("Keep the empty per thread capture list of the pity loot code instead of throwing it away after every loot roll. The stock code removes the thread local whenever the list is empty, so the next loot table of every roll built a brand new ArrayDeque. The list is already empty when that happens, so keeping it is the same as starting with a fresh one.")
                 .define("reusePityLootDeque", true), v -> simplyswordsReusePityLootDeque = v);
+        gate(builder
+                .comment("Skip the Hivemind swarm check while no Simply Swords bee exists in a dimension. The stock check walks every entity in every dimension once per tick looking for a swarm bee. With this on, bees are counted as they enter and leave the world, and the full check only runs while at least one is present, so swarms behave exactly the same.")
+                .define("skipSwarmScanWithoutBees", true), v -> simplyswordsSkipSwarmScanWithoutBees = v);
         builder.pop();
 
         builder.comment("Celestisynth patches.").push("celestisynth");
@@ -3694,6 +3723,60 @@ public final class CoOConfig {
         gate(builder
                 .comment("Stop the Electrified and Gloom Toxin effect ticks running on the client where they cannot do anything. Both effects tick on both logical sides because that is how mob effects work, and both of them end in a call to hurt the entity, which the client refuses outright, so the client half is pure waste: Electrified builds a fresh damage source out of the damage type registry every single tick for every entity carrying it, and Gloom Toxin reads the block light and the sky light at the entity twice through the light engine before throwing the answer away. With this on the client returns immediately and the server does exactly what it did before, so the damage, the timing and the zap sound are unchanged.")
                 .define("skipClientEffectTicks", true), v -> opposingforceSkipClientEffectTicks = v);
+        builder.pop();
+
+        builder.comment("Hedge's Bestiary patches.").push("hedgesbestiary");
+        gate(builder
+                .comment("Stop every Hedge's Bestiary egg from resending itself to the client on every tick. The egg's block entity tells the level its block changed on every server tick of its whole hatch countdown, which queues a block update and a block entity packet to every player tracking that chunk, and the packet carries an empty tag because the mod's update tag never includes its own data. The client then marks the egg's chunk section for a rebuild on receipt, twenty times a second per egg. It also flags itself changed every tick, which pokes the four neighbouring blocks for comparators even though an egg gives no comparator signal; that becomes a plain mark that the chunk needs saving. The countdown is still saved and the cracking stages still show, since those go through the block state.")
+                .define("skipEggBlockSync", true), v -> hedgesbestiarySkipEggBlockSync = v);
+        gate(builder
+                .comment("Fix the Dawn Dove and Zappet rebuilding their navigation every tick. Their flight tick swaps in the flying navigator, move control and look control whenever the current navigator is not the ground one while they are on the ground, and the other way round in the air, so from spawning or loading until their first flight they allocate a fresh set of all three on every tick on both sides and drop whatever path they were following. With this on they get the navigator that matches whether they are flying, which is what they already have after their first landing.")
+                .define("fixFlyerNavigationLoop", true), v -> hedgesbestiaryFixFlyerNavigationLoop = v);
+        gate(builder
+                .comment("Check whether a mob can be tempted at all before looking for a player holding its food. The mod's tempt goal searches for the nearest player every other tick for nine of its mobs and only then checks whether breeding needs the mob to be tamed, which throws the search away for every wild one. The answer is the same.")
+                .define("temptCheckTameFirst", true), v -> hedgesbestiaryTemptCheckTameFirst = v);
+        gate(builder
+                .comment("Build the Zappet's zap beam render type once per texture instead of on every frame the beam is drawn. Client.")
+                .define("cacheBeamRenderType", true), v -> hedgesbestiaryCacheBeamRenderType = v);
+        gate(builder
+                .comment("Ticks between the Tearacuda's searches for predators to flee from. The stock goal collects every living entity in a twenty block wide box every other tick for every Tearacuda, and they swim in schools of up to eight. They start fleeing a few ticks later. Goals only run on even ticks, so odd values round down. 2 is stock.")
+                .defineInRange("tearacudaFleeScanInterval", 4, 2, 40), 2, v -> hedgesbestiaryTearacudaFleeScanInterval = v);
+        gate(builder
+                .comment("How many times less often the mod's predators look for prey. The Dawn Dove, Ferocetus, Burodon, Spotted Striker and Blurpum collect every living entity within their follow range, up to sixty blocks for the Dawn Dove, and then filter by their prey list, on average every tenth tick each. They pick up prey a little later. Only their hunting goals are affected, not their aggression towards players or their response to being hit. 1 is stock.")
+                .defineInRange("huntingScanSlowdown", 2, 1, 10), 1, v -> hedgesbestiaryHuntingScanSlowdown = v);
+        builder.pop();
+
+        builder.comment("Monster Expansion patches.").push("monsterexpansion");
+        gate(builder
+                .comment("Skip the nearby entity list Monster Expansion's large monsters rebuild every half second. The Rakoth, Rhyza, Skrythe, Ignathos and Leivekilth collect every living entity in a 129 block wide box every ten ticks into a list that nothing in the mod ever reads. Behaviour is unchanged.")
+                .define("skipUnreadNearbyScan", true), v -> monsterexpansionSkipUnreadNearbyScan = v);
+        gate(builder
+                .comment("Only copy the screen for Monster Expansion's refraction effects while something draws with them. Without a shader pack the mod blits the whole frame into two extra screen-sized textures on every frame, once after cutout blocks and once after entities, whether or not anything uses them, and nothing in the current version does. With this on a copy starts the first time a refraction effect asks for it and stops two seconds after the last request. Client.")
+                .define("captureSceneOnDemand", true), v -> monsterexpansionCaptureSceneOnDemand = v);
+        gate(builder
+                .comment("Do not post the per-tick living entity event for the hitbox parts of Monster Expansion's large monsters. Each part is a full living entity, so every mod's living tick handler ran for every part on both sides every tick. Parts have no health, effects or AI of their own and the mod never listens for the event on them.")
+                .define("skipPartLivingTickEvent", true), v -> monsterexpansionSkipPartLivingTickEvent = v);
+        builder.pop();
+
+        builder.comment("Luminous Beasts patches.").push("luminousbeasts");
+        gate(builder
+                .comment("Stop every Luminous Beasts mob from rebuilding its size on every tick. All thirty nine of them end their base tick with a call to refresh their dimensions, on both sides, even though their size is a fixed multiple of the entity type's and never changes. Each of those calls fires Forge's entity size event through every listener on it and then rebuilds the bounding box from the position. With this on that one call is skipped when the size it would set is the size the mob already has. Every other refresh, such as the one the game does when a mob changes pose, still runs as before.")
+                .define("skipRedundantDimensionRefresh", true), v -> luminousbeastsSkipRedundantDimensionRefresh = v);
+        gate(builder
+                .comment("Reuse the model, animation and texture locations of the mod's GeckoLib models instead of building new ones every frame. Every one of its thirty nine models parses a fresh resource location each time GeckoLib asks for one, which happens several times per mob per frame. Client.")
+                .define("reuseModelLocations", true), v -> luminousbeastsReuseModelLocations = v);
+        gate(builder
+                .comment("Stop the mod's animation sync handler working through every living entity in the world. It listens on the living tick event, which fires for every living entity on both sides every tick, and checks each one against all thirty nine of its mob classes in turn before doing nothing for anything that is not one of its own. With this on anything that is not a Luminous Beasts mob is turned away with a single cached class check, and its own mobs get exactly the stock handling.")
+                .define("skipForeignAnimationSync", true), v -> luminousbeastsSkipForeignAnimationSync = v);
+        gate(builder
+                .comment("Build the tags two of the mod's tick handlers check once instead of on every check. The Tree Ent, Cherry Tree Ent and Gilded Ent look for leaves to break around them on every tick while they have a target, and each of their eighty block checks parses the tag name and looks the tag up again. The mod's boat handler runs for every living entity that is riding something, on both sides every tick, which includes every player on a horse and every villager in a boat or minecart, and it parses and looks up its tag each time before testing it. The tags and the answers are the same.")
+                .define("cacheProcedureTags", true), v -> luminousbeastsCacheProcedureTags = v);
+        gate(builder
+                .comment("Reuse one finished GeckoLib animation per name for the mod's animation controllers instead of building a new one every frame. Every mob's movement, attack and procedure controllers start a fresh animation builder, a list and a stage on each frame they are asked what to play, only for GeckoLib to compare it with the one already playing and throw it away when they match. GeckoLib only ever reads a built animation, so a shared copy plays exactly the same. Client.")
+                .define("shareAnimationBuilds", true), v -> luminousbeastsShareAnimationBuilds = v);
+        gate(builder
+                .comment("Draw only the parts of a mob's glow layer that can actually glow. Twenty seven of the mod's mobs draw their whole model a second time for the glowing overlay, cube by cube, while most of their glow textures light only a few pixels, often just two to ten for the eyes, and everything else is fully transparent black. In the glow render type a fully transparent black texel adds nothing to the image, with or without shaders. With this on the glow pass reads its texture once, works out which faces of the model sample nothing but those texels, and skips them, so only the glowing faces are drawn. Animated glow textures and any texture it cannot read are drawn in full as before, a resource pack that changes the texture is picked up on reload, and the texture actually bound is the one checked, so texture variants from other mods are respected. Client.")
+                .define("cullDarkGlowQuads", true), v -> luminousbeastsCullDarkGlowQuads = v);
         builder.pop();
 
         builder.comment("Peyro's Scythe patches.").push("peyroscythe");
@@ -3970,6 +4053,12 @@ public final class CoOConfig {
         gate(builder
                 .comment("Only run the Phase Sphere tick for your own player. The mod hooks the vanilla player tick, which fires for every player entity the client knows about, and its client branch is written against one global flag and one global counter that belong to the local player alone. So while you hold the Phase Sphere in multiplayer, every other player you can see also gets no clip and the flying flags forced on client side, and the use timer is advanced once per visible player per tick instead of once per tick, which drains the sphere several times faster the more people are standing near you. With this on the client branch runs for the local player only. The server branch, which is the one that actually stores and syncs the sphere state, is untouched. Turn it off for stock behaviour.")
                 .define("localOnlyPhaseSphereTick", true), v -> fdbossesLocalOnlyPhaseSphereTick = v);
+        builder.pop();
+
+        builder.comment("FDLib patches.").push("fdlib");
+        gate(builder
+                .comment("Check finished boss music streams on the sound thread instead of the render thread. FDLib keeps a list of the streaming sounds it is timing, and at the end of every single frame it asks OpenAL about each of them from the render thread. Every other OpenAL call in the game is made from the sound thread, so whenever the audio mixer is busy the frame simply stops and waits for it, which shows up as small hitches while music or long sounds are playing. With this on the same check is handed to the sound thread, at most four times a second and only while FDLib is timing a stream, so the frame never waits on the audio mixer. Finished streams are forgotten up to a quarter of a second later than before. Turn it off for stock behaviour.")
+                .define("sweepSourcesOnSoundThread", true), v -> fdlibSweepSourcesOnSoundThread = v);
         builder.pop();
 
         builder.comment("Creatures and Beasts patches.").push("cnb");

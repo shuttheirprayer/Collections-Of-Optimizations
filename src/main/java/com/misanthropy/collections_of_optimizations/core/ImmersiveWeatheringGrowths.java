@@ -127,8 +127,8 @@ public final class ImmersiveWeatheringGrowths {
         return tables != null;
     }
 
-    public static void randomTick(LevelChunkSection section, BlockPos pos, ServerLevel level) {
-        BlockState state = section.getBlockState(pos.getX() & 15, pos.getY() & 15, pos.getZ() & 15);
+    public static void randomTick(LevelChunkSection section, BlockPos pos, BlockState ticked, ServerLevel level) {
+        BlockState state = ticked.isRandomlyTicking() ? section.getBlockState(pos.getX() & 15, pos.getY() & 15, pos.getZ() & 15) : ticked;
         if (!CoOConfig.immersiveweatheringGrowthTable || tables == null) {
             BlockGrowthHandler.tickBlock(TickSource.BLOCK_TICK, state, level, pos);
             return;

@@ -38,14 +38,16 @@ public final class GeckoFastCube {
     }
 
     public static boolean tryRender(Object renderer, GeoCube cube, Matrix4f pose, Matrix3f normalMatrix, VertexConsumer buffer,
-                                    int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+                                    int packedLight, int packedOverlay, float red, float green, float blue, float alpha,
+                                    int litQuads) {
         if (OWN_QUAD_WRITER.get(renderer.getClass())) {
             return false;
         }
         GeoQuad[] quads = cube.quads();
         int vertexCount = 0;
-        for (GeoQuad quad : quads) {
-            if (quad != null) {
+        for (int i = 0; i < quads.length; i++) {
+            GeoQuad quad = quads[i];
+            if (quad != null && (litQuads >>> i & 1) != 0) {
                 if (quad.vertices().length != 4) {
                     return false;
                 }
@@ -67,8 +69,9 @@ public final class GeckoFastCube {
         try (MemoryStack stack = MemoryStack.stackPush()) {
             long start = stack.nmalloc(64, vertexCount * ModelVertex.STRIDE);
             long ptr = start;
-            for (GeoQuad quad : quads) {
-                if (quad == null) {
+            for (int i = 0; i < quads.length; i++) {
+                GeoQuad quad = quads[i];
+                if (quad == null || (litQuads >>> i & 1) == 0) {
                     continue;
                 }
                 normalMatrix.transform(normal.set(quad.normal()));

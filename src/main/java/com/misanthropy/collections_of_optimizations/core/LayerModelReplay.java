@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.caffeinemc.mods.sodium.api.vertex.buffer.VertexBufferWriter;
 import net.caffeinemc.mods.sodium.api.vertex.format.VertexFormatDescription;
 import net.minecraft.client.model.EntityModel;
+import net.minecraftforge.fml.ModList;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.lwjgl.system.MemoryStack;
@@ -15,6 +16,7 @@ import java.util.IdentityHashMap;
 import java.util.Set;
 
 public final class LayerModelReplay implements VertexConsumer, VertexBufferWriter {
+    private static final boolean ETF_LOADED = ModList.get().isLoaded("entity_texture_features");
     private static final LayerModelReplay RECORDER = new LayerModelReplay();
     private static final Set<Class<?>> UNREPLAYABLE = Collections.newSetFromMap(new IdentityHashMap<>());
     private static final Matrix4f POSE = new Matrix4f();
@@ -51,6 +53,10 @@ public final class LayerModelReplay implements VertexConsumer, VertexBufferWrite
         entity = null;
     }
 
+    public static void invalidate() {
+        recorded = false;
+    }
+
     public static void end() {
         active = false;
         recorded = false;
@@ -63,7 +69,7 @@ public final class LayerModelReplay implements VertexConsumer, VertexBufferWrite
             return false;
         }
         VertexBufferWriter writer = VertexBufferWriter.tryOf(target);
-        if (writer == null || UNREPLAYABLE.contains(m.getClass())) {
+        if (writer == null || UNREPLAYABLE.contains(m.getClass()) || ETF_LOADED && EtfPlainTexture.overlaid(target)) {
             return false;
         }
         PoseStack.Pose last = poseStack.last();

@@ -14,6 +14,7 @@ public final class ModEntityFilter {
     public static final ModEntityFilter CNC_CARIBOU = new ModEntityFilter("net.imasillylittleguy.cnc.entity.CaribouEntity");
     public static final ModEntityFilter CNC_WECHUGE = new ModEntityFilter("net.imasillylittleguy.cnc.entity.WechugeEntity");
     public static final ModEntityFilter COMPANIONS = new ModEntityFilter("dev.xylonity.companions.");
+    public static final ModEntityFilter LUMINOUS_BEASTS = new ModEntityFilter("net.mcreator.luminousbeasts.entity.");
     public static final ModEntityFilter GOETY_HOSTILITY_WILDFIRE = new ModEntityFilter("com.ratrod.goetyhostility.common.entities.hostile.HostileWildfire");
 
     private final ConcurrentHashMap<Class<?>, Boolean> cache = new ConcurrentHashMap<>();

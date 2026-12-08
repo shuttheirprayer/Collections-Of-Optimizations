@@ -2,6 +2,7 @@ package com.misanthropy.collections_of_optimizations.mixin.vanilla;
 
 import com.misanthropy.collections_of_optimizations.CoOConfig;
 import com.misanthropy.collections_of_optimizations.core.ScheduledTicker;
+import com.misanthropy.collections_of_optimizations.core.TickingChanges;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.core.BlockPos;
@@ -57,8 +58,14 @@ public abstract class MixinLevelServerBlockEntityPark {
     @Shadow
     public abstract boolean shouldTickBlocksAt(BlockPos pos);
 
+    @Shadow
+    public abstract long getGameTime();
+
     @Unique
     private Long2ObjectOpenHashMap<ArrayList<TickingBlockEntity>> coo$parked;
+
+    @Unique
+    private int coo$seenVersion;
 
     @Inject(method = "tickBlockEntities", at = @At("HEAD"), cancellable = true)
     private void coo$parkDormantBlockEntities(CallbackInfo ci) {
@@ -88,7 +95,11 @@ public abstract class MixinLevelServerBlockEntityPark {
             this.pendingBlockEntityTickers.clear();
         }
         if (this.coo$parked != null && !this.coo$parked.isEmpty()) {
-            this.coo$unparkTicking();
+            int version = TickingChanges.VERSION.get();
+            if (!CoOConfig.vanillaUnparkOnTickingChange || version != this.coo$seenVersion || this.getGameTime() % 20L == 0L) {
+                this.coo$seenVersion = version;
+                this.coo$unparkTicking();
+            }
         } else if (this.coo$parked == null) {
             this.coo$parked = new Long2ObjectOpenHashMap<>();
         }
@@ -97,6 +108,7 @@ public abstract class MixinLevelServerBlockEntityPark {
         int kept = 0;
         int index = 0;
         long verdictChunk = Long.MIN_VALUE;
+        int verdictVersion = 0;
         boolean verdict = false;
         try {
             for (; index < size; index++) {
@@ -123,11 +135,21 @@ public abstract class MixinLevelServerBlockEntityPark {
                         tickers.set(kept++, ticker);
                         continue;
                     }
-                    if (chunk != verdictChunk) {
-                        verdictChunk = chunk;
-                        verdict = this.shouldTickBlocksAt(chunk);
+                    int version = TickingChanges.VERSION.get();
+                    long stamp = scheduled.coo$parkVerdict();
+                    boolean ticks;
+                    if (TickingChanges.reuseVerdicts && stamp >> 1 == version) {
+                        ticks = (stamp & 1L) != 0L;
+                    } else {
+                        if (chunk != verdictChunk || version != verdictVersion) {
+                            verdictChunk = chunk;
+                            verdictVersion = version;
+                            verdict = this.shouldTickBlocksAt(chunk);
+                        }
+                        ticks = verdict;
+                        scheduled.coo$parkVerdict((long) version << 1 | (ticks ? 1L : 0L));
                     }
-                    if (!verdict) {
+                    if (!ticks) {
                         ArrayList<TickingBlockEntity> parked = this.coo$parked.get(chunk);
                         if (parked == null) {
                             parked = new ArrayList<>(4);
@@ -168,6 +190,11 @@ public abstract class MixinLevelServerBlockEntityPark {
                 }
             }
             if (this.shouldTickBlocksAt(entry.getLongKey())) {
+                for (TickingBlockEntity ticker : list) {
+                    if (ticker instanceof ScheduledTicker scheduled) {
+                        scheduled.coo$parkVerdict(Long.MIN_VALUE);
+                    }
+                }
                 this.blockEntityTickers.addAll(list);
                 it.remove();
             }

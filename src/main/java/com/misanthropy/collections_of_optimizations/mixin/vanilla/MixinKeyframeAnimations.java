@@ -12,6 +12,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 import org.joml.Vector3f;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 
 import java.util.List;
 import java.util.Map;
@@ -20,9 +21,15 @@ import java.util.Optional;
 @Mixin(KeyframeAnimations.class)
 public abstract class MixinKeyframeAnimations {
 
+    @Unique
+    private static final float COO$FADED_WEIGHT = 1.0E-6F;
+
     @WrapMethod(method = "animate", require = 0)
     private static void coo$leanAnimate(HierarchicalModel<?> model, AnimationDefinition definition, long accumulatedTime,
                                         float scale, Vector3f target, Operation<Void> original) {
+        if (CoOConfig.vanillaSkipFadedKeyframeAnimations && Math.abs(scale) < COO$FADED_WEIGHT && coo$onlyAdditiveChannels(definition)) {
+            return;
+        }
         if (!CoOConfig.vanillaLeanKeyframeAnimation) {
             original.call(model, definition, accumulatedTime, scale, target);
             return;
@@ -70,5 +77,28 @@ public abstract class MixinKeyframeAnimations {
                 channel.target().apply(bone, target);
             }
         }
+    }
+
+    @Unique
+    private static boolean coo$onlyAdditiveChannels(AnimationDefinition definition) {
+        for (List<AnimationChannel> channels : definition.boneAnimations().values()) {
+            for (int i = 0, channelCount = channels.size(); i < channelCount; i++) {
+                AnimationChannel channel = channels.get(i);
+                AnimationChannel.Target channelTarget = channel.target();
+                if (channelTarget != AnimationChannel.Targets.POSITION
+                        && channelTarget != AnimationChannel.Targets.ROTATION
+                        && channelTarget != AnimationChannel.Targets.SCALE) {
+                    return false;
+                }
+                for (Keyframe keyframe : channel.keyframes()) {
+                    AnimationChannel.Interpolation interpolation = keyframe.interpolation();
+                    if (interpolation != AnimationChannel.Interpolations.LINEAR
+                            && interpolation != AnimationChannel.Interpolations.CATMULLROM) {
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
     }
 }

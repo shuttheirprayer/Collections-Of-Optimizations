@@ -56,6 +56,7 @@ public final class EntityMeshReuse {
     private static final int SMALL_HZ = 30;
     private static final int HURT = 1 << 30;
     private static final int SLOTS = 12;
+    private static final float MOVE_TOLERANCE = 3.0E-5F;
     private static final int M_POS = 1, M_COLOR = 2, M_UV = 4, M_OVERLAY = 8, M_LIGHT = 16, M_NORMAL = 32, M_BULK = 64;
 
     private static final int[] NATURAL_ORDER = {M_POS, M_COLOR, M_UV, M_OVERLAY, M_LIGHT, M_NORMAL};
@@ -130,10 +131,12 @@ public final class EntityMeshReuse {
         }
         Cache cache = ((Holder) entity).coo$meshCache();
         int key = entity instanceof LivingEntity living && (living.hurtTime > 0 || living.deathTime > 0) ? light | HURT : light;
-        if (replay(cache, k, entity.getId() * 7, poseStack, x, y, z, buffers, key)) {
+        if (usable(cache, k, entity.getId() * 7, buffers, key)) {
+            cache.replay(poseStack, x, y, z, buffers);
+            replays++;
             return;
         }
-        if (record(cache, poseStack, x, y, z, buffers, key,
+        if (record(cache, poseStack, x, y, z, buffers, key, false,
                 recorder -> original.render(entity, x, y, z, yaw, partialTick, poseStack, recorder, light))
                 && UNSAFE.add(entity.getType())) {
             LOGGER.info("Entity mesh reuse off for {}: its renderer draws outside the buffer source", EntityType.getKey(entity.getType()));
@@ -148,28 +151,28 @@ public final class EntityMeshReuse {
             return;
         }
         Cache cache = ((Holder) blockEntity).coo$meshCache();
-        if (replay(cache, k, Long.hashCode(blockEntity.getBlockPos().asLong()) * 7, poseStack, 0.0, 0.0, 0.0, buffers, 0)) {
+        if (usable(cache, k, Long.hashCode(blockEntity.getBlockPos().asLong()) * 7, buffers, 0)) {
+            if (cache.still) {
+                cache.replay(poseStack, 0.0, 0.0, 0.0, buffers);
+                replays++;
+            } else {
+                original.accept(buffers);
+            }
             return;
         }
-        if (record(cache, poseStack, 0.0, 0.0, 0.0, buffers, 0, original) && UNSAFE_BLOCK_ENTITIES.add(blockEntity.getType())) {
+        if (record(cache, poseStack, 0.0, 0.0, 0.0, buffers, 0, true, original) && UNSAFE_BLOCK_ENTITIES.add(blockEntity.getType())) {
             LOGGER.info("Block entity mesh reuse off for {}: its renderer draws outside the buffer source", BlockEntityType.getKey(blockEntity.getType()));
         }
     }
 
-    private static boolean replay(Cache cache, int k, int seed, PoseStack poseStack, double x, double y, double z,
-                                  MultiBufferSource buffers, int light) {
+    private static boolean usable(Cache cache, int k, int seed, MultiBufferSource buffers, int light) {
         int phase = Math.floorMod(frame + seed, k);
-        if (cache.valid && phase != 0 && frame - cache.frame < k && cache.buffers == buffers && cache.light == light
-                && cache.replay(poseStack, x, y, z, buffers)) {
-            replays++;
-            return true;
-        }
-        return false;
+        return cache.valid && phase != 0 && frame - cache.frame < k && cache.buffers == buffers && cache.light == light;
     }
 
     private static boolean record(Cache cache, PoseStack poseStack, double x, double y, double z,
-                                  MultiBufferSource buffers, int light, Consumer<MultiBufferSource> original) {
-        cache.begin(poseStack, x, y, z, buffers, light);
+                                  MultiBufferSource buffers, int light, boolean compare, Consumer<MultiBufferSource> original) {
+        cache.begin(poseStack, x, y, z, buffers, light, compare);
         recording = cache;
         RECORDER.start(cache, buffers);
         try {
@@ -241,6 +244,7 @@ public final class EntityMeshReuse {
     public static final class Cache {
         private final Matrix4f inverse = new Matrix4f();
         private final Matrix3f inverseNormal = new Matrix3f();
+        private final Matrix4f previous = new Matrix4f();
         private double x;
         private double y;
         private double z;
@@ -248,6 +252,11 @@ public final class EntityMeshReuse {
         private int light;
         private int frame;
         private boolean valid;
+        private boolean same;
+        private boolean still;
+        private int previousSegments;
+        private int previousBytes;
+        private int previousGeneric;
         boolean unsafe;
 
         private RenderType[] types = new RenderType[8];
@@ -263,8 +272,15 @@ public final class EntityMeshReuse {
         private int[] generic = new int[0];
         private int genericLength;
 
-        void begin(PoseStack poseStack, double x, double y, double z, MultiBufferSource buffers, int light) {
+        void begin(PoseStack poseStack, double x, double y, double z, MultiBufferSource buffers, int light, boolean compare) {
             PoseStack.Pose pose = poseStack.last();
+            same = compare && valid && this.buffers == buffers && this.light == light;
+            if (same) {
+                previous.set(pose.pose()).translate((float) (x - this.x), (float) (y - this.y), (float) (z - this.z)).mul(inverse);
+                previousSegments = segments;
+                previousBytes = byteLength;
+                previousGeneric = genericLength;
+            }
             inverse.set(pose.pose()).invertAffine();
             inverseNormal.set(pose.normal()).invert();
             this.x = x;
@@ -273,6 +289,7 @@ public final class EntityMeshReuse {
             this.buffers = buffers;
             this.light = light;
             this.valid = false;
+            this.still = false;
             this.unsafe = false;
             this.segments = 0;
             this.lastSink = null;
@@ -283,12 +300,78 @@ public final class EntityMeshReuse {
         void finish(int frame) {
             this.frame = frame;
             this.valid = !unsafe && Float.isFinite(inverse.m00()) && Float.isFinite(inverseNormal.m00());
+            this.still = valid && same && segments == previousSegments && byteLength == previousBytes && genericLength == previousGeneric;
+        }
+
+        private boolean near(float oldX, float oldY, float oldZ, float newX, float newY, float newZ) {
+            Matrix4f m = previous;
+            float tolerance = MOVE_TOLERANCE * (Math.abs(newX) + Math.abs(newY) + Math.abs(newZ) + 1.0F);
+            return Math.abs(m.m00() * oldX + m.m10() * oldY + m.m20() * oldZ + m.m30() - newX) <= tolerance
+                    && Math.abs(m.m01() * oldX + m.m11() * oldY + m.m21() * oldZ + m.m31() - newY) <= tolerance
+                    && Math.abs(m.m02() * oldX + m.m12() * oldY + m.m22() * oldZ + m.m32() - newZ) <= tolerance;
+        }
+
+        private boolean sameRaw(long pointer, int count, VertexFormatDescription format) {
+            int stride = format.stride();
+            int position = format.getElementOffset(CommonVertexAttribute.POSITION);
+            int normal = format.containsElement(CommonVertexAttribute.NORMAL) ? format.getElementOffset(CommonVertexAttribute.NORMAL) : -1;
+            if (position < 0) {
+                return false;
+            }
+            long old = BYTES + byteLength;
+            for (int i = 0; i < count; i++, old += stride, pointer += stride) {
+                if (!near(MEMORY.getFloat(bytes, old + position), MEMORY.getFloat(bytes, old + position + 4), MEMORY.getFloat(bytes, old + position + 8),
+                        MemoryUtil.memGetFloat(pointer + position), MemoryUtil.memGetFloat(pointer + position + 4), MemoryUtil.memGetFloat(pointer + position + 8))) {
+                    return false;
+                }
+                int b = 0;
+                while (b < stride) {
+                    if (b == position) {
+                        b += 12;
+                    } else if (b == normal) {
+                        b += 3;
+                    } else if (MEMORY.getByte(bytes, old + b) != MemoryUtil.memGetByte(pointer + b)) {
+                        return false;
+                    } else {
+                        b++;
+                    }
+                }
+            }
+            return true;
+        }
+
+        private boolean sameGeneric(int[] vertex) {
+            int[] old = generic;
+            int o = genericLength;
+            int mask = vertex[11];
+            if (old[o + 11] != mask) {
+                return false;
+            }
+            boolean bulk = (mask & M_BULK) != 0;
+            if ((bulk || (mask & M_POS) != 0) && !near(Float.intBitsToFloat(old[o]), Float.intBitsToFloat(old[o + 1]), Float.intBitsToFloat(old[o + 2]),
+                    Float.intBitsToFloat(vertex[0]), Float.intBitsToFloat(vertex[1]), Float.intBitsToFloat(vertex[2]))) {
+                return false;
+            }
+            if ((bulk || (mask & M_COLOR) != 0) && old[o + 3] != vertex[3]) {
+                return false;
+            }
+            if ((bulk || (mask & M_UV) != 0) && (old[o + 4] != vertex[4] || old[o + 5] != vertex[5])) {
+                return false;
+            }
+            if ((bulk || (mask & M_OVERLAY) != 0) && old[o + 6] != vertex[6]) {
+                return false;
+            }
+            return !(bulk || (mask & M_LIGHT) != 0) || old[o + 7] == vertex[7];
         }
 
         private int segment(Object sink, RenderType type, boolean raw, VertexFormatDescription format) {
             int last = segments - 1;
             if (last >= 0 && lastSink == sink && lastRaw == raw && (!raw || formats[last] == format)) {
                 return last;
+            }
+            if (same && (segments >= previousSegments || types[segments] != type || formats[segments] != (raw ? format : null)
+                    || starts[segments] != (raw ? byteLength : genericLength))) {
+                same = false;
             }
             if (segments == types.length) {
                 int size = segments * 2;
@@ -312,6 +395,9 @@ public final class EntityMeshReuse {
                 bytes = java.util.Arrays.copyOf(bytes, Math.max(byteLength + length, bytes.length * 2));
             }
             int index = segment(sink, type, true, format);
+            if (same) {
+                same = byteLength + length <= previousBytes && sameRaw(pointer, count, format);
+            }
             MEMORY.copyMemory(null, pointer, bytes, BYTES + byteLength, length);
             byteLength += length;
             counts[index] += count;
@@ -322,12 +408,15 @@ public final class EntityMeshReuse {
                 generic = java.util.Arrays.copyOf(generic, Math.max(generic.length * 2, SLOTS * 64));
             }
             int index = segment(sink, type, false, null);
+            if (same) {
+                same = genericLength + SLOTS <= previousGeneric && sameGeneric(vertex);
+            }
             System.arraycopy(vertex, 0, generic, genericLength, SLOTS);
             genericLength += SLOTS;
             counts[index]++;
         }
 
-        boolean replay(PoseStack poseStack, double x, double y, double z, MultiBufferSource buffers) {
+        void replay(PoseStack poseStack, double x, double y, double z, MultiBufferSource buffers) {
             PoseStack.Pose pose = poseStack.last();
             Matrix4f delta = DELTA.set(pose.pose()).translate((float) (x - this.x), (float) (y - this.y), (float) (z - this.z)).mul(inverse);
             Matrix3f deltaNormal = DELTA_NORMAL.set(pose.normal()).mul(inverseNormal);
@@ -339,7 +428,6 @@ public final class EntityMeshReuse {
                     replayGeneric(consumer, s, delta, deltaNormal);
                 }
             }
-            return true;
         }
 
         private void replayRaw(VertexConsumer consumer, int s, Matrix4f delta, Matrix3f deltaNormal) {

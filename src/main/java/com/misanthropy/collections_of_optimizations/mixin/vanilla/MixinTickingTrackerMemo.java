@@ -1,6 +1,7 @@
 package com.misanthropy.collections_of_optimizations.mixin.vanilla;
 
 import com.misanthropy.collections_of_optimizations.CoOConfig;
+import com.misanthropy.collections_of_optimizations.core.TickingChanges;
 import it.unimi.dsi.fastutil.longs.Long2ByteMap;
 import net.minecraft.server.level.TickingTracker;
 import org.spongepowered.asm.mixin.*;
@@ -50,10 +51,9 @@ public abstract class MixinTickingTrackerMemo {
     public void setLevel(long chunkPos, int level) {
         this.coo$firstKey = Long.MIN_VALUE;
         this.coo$secondKey = Long.MIN_VALUE;
-        if (level > 33) {
-            this.chunks.remove(chunkPos);
-        } else {
-            this.chunks.put(chunkPos, (byte) level);
+        byte previous = level > 33 ? this.chunks.remove(chunkPos) : this.chunks.put(chunkPos, (byte) level);
+        if (!TickingChanges.flipsOnly || (previous <= 32) != (level <= 32)) {
+            TickingChanges.VERSION.incrementAndGet();
         }
     }
 }
