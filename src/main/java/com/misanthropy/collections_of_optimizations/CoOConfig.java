@@ -317,6 +317,8 @@ public final class CoOConfig {
     public static boolean soulsweaponsCacheModPresence = true;
     public static boolean soulsweaponsSkipIdlePostureMax = true;
     public static boolean soulsweaponsSkipIdleBuildupTick = true;
+    public static boolean soulsweaponsSendBarsOnChange = true;
+    public static boolean tomsstorageRestBlockedHoppers = true;
     public static boolean konweaponSkipItemAnimationCopies = true;
     public static boolean immersiveaircraftBatchOverlay = true;
     public static boolean ftbchunksSkipHiddenMinimapWork = true;
@@ -1999,6 +2001,15 @@ public final class CoOConfig {
         gate(builder
                 .comment("Skip Soulslike Weaponry's posture, bleed and frost check for a mob that has none of the three built up. Stock looks up the mob's stats seven times, three entity tags and its saved data on every tick of every living thing. The check still runs in full on the tick where the mod's own frost timer fires, so nothing about the mod changes. Players are never skipped.")
                 .define("skipIdleBuildupTick", true), v -> soulsweaponsSkipIdleBuildupTick = v);
+        gate(builder
+                .comment("Send a player's max posture, frost buildup and their target's posture bar only when the values change. Stock keeps sending all three to every player, about 70 packets a second each, even when nobody is fighting. The bars show the same values at the same time.")
+                .define("sendBarsOnChange", true), v -> soulsweaponsSendBarsOnChange = v);
+        builder.pop();
+
+        builder.comment("Tom's Simple Storage patches.").push("tomsstorage");
+        gate(builder
+                .comment("Let an Inventory Hopper whose target is full wait its usual 10 ticks before it tries again. Stock searches the whole target inventory or storage network for room again on every tick until the item fits. A blocked hopper can start moving up to half a second later once there is room; a hopper that is moving items keeps its speed.")
+                .define("restBlockedHoppers", true), v -> tomsstorageRestBlockedHoppers = v);
         builder.pop();
 
         builder.comment("Does Potato Tick? patches.").push("doespotatotick");

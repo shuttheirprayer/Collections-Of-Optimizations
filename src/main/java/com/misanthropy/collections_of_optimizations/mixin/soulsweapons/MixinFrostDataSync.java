@@ -1,0 +1,29 @@
+package com.misanthropy.collections_of_optimizations.mixin.soulsweapons;
+
+import com.google.common.collect.MapMaker;
+import com.misanthropy.collections_of_optimizations.CoOConfig;
+import net.minecraft.server.level.ServerPlayer;
+import net.soulsweaponry.entitydata.FrostData;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import java.util.List;
+import java.util.Map;
+
+@Mixin(value = FrostData.class, remap = false)
+public abstract class MixinFrostDataSync {
+
+    @Unique
+    private static final Map<ServerPlayer, List<Object>> coo$lastSentFrost = new MapMaker().weakKeys().makeMap();
+
+    @Inject(method = "syncFrostData", at = @At("HEAD"), cancellable = true, require = 0)
+    private static void coo$sendOnChange(int frost, boolean coolingDown, ServerPlayer player, CallbackInfo ci) {
+        List<Object> values = List.of(Math.max(frost, 0), coolingDown);
+        if (values.equals(coo$lastSentFrost.put(player, values)) && CoOConfig.soulsweaponsSendBarsOnChange) {
+            ci.cancel();
+        }
+    }
+}
