@@ -647,6 +647,7 @@ public class CoOMixinPlugin implements IMixinConfigPlugin {
             Map.entry("geckolib.MixinGeoArmorRendererMeshReuse", new String[]{"embeddium"}),
             Map.entry("vanilla.MixinVertexBufferMeshReuse", new String[]{"embeddium"}),
             Map.entry("vanilla.MixinRenderTypeMeshReuse", new String[]{"embeddium"}),
+            Map.entry("vanilla.MixinBufferSourceMeshReuse", new String[]{"embeddium"}),
             Map.entry("vanilla.MixinBlockEntityMeshHolder", new String[]{"embeddium"}),
             Map.entry("vanilla.MixinBlockEntityRenderDispatcherMeshReuse", new String[]{"embeddium"}),
             Map.entry("vanilla.MixinRenderLayerCutoutReplay", new String[]{"embeddium"}),

@@ -20,4 +20,17 @@ public abstract class MixinEntitySpreadPending implements SpreadEntityTicks.Pend
     public void coo$spreadPending(boolean pending) {
         this.coo$spreadPending = pending;
     }
+
+    @Unique
+    private int coo$drawnFrame;
+
+    @Override
+    public int coo$drawnFrame() {
+        return this.coo$drawnFrame;
+    }
+
+    @Override
+    public void coo$drawnFrame(int frame) {
+        this.coo$drawnFrame = frame;
+    }
 }

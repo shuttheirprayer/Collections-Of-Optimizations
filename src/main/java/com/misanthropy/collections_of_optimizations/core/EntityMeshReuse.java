@@ -15,6 +15,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.OutlineBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import com.misanthropy.collections_of_optimizations.mixin.vanilla.BufferSourceBuilderAccessor;
+import com.misanthropy.collections_of_optimizations.mixin.vanilla.BufferSourceFixedBuffersAccessor;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -53,7 +55,6 @@ public final class EntityMeshReuse {
     public static long records;
 
     private static final int CHUNK = 256;
-    private static final int SMALL_HZ = 30;
     private static final int HURT = 1 << 30;
     private static final int SLOTS = 12;
     private static final float MOVE_TOLERANCE = 3.0E-5F;
@@ -72,7 +73,6 @@ public final class EntityMeshReuse {
     private static double frameNanos = 1.0E9 / 60.0;
     private static boolean shaders;
     private static int interval = 1;
-    private static int smallest = 1;
     private static boolean off = true;
     private static int refreshRate = 240;
     private static int flushDepth;
@@ -104,13 +104,12 @@ public final class EntityMeshReuse {
         int k = (int) (1.0E9 / hz / frameNanos);
         off = !enabled || shaders || MEMORY == null;
         interval = off ? 1 : Math.max(1, Math.min(k, maxInterval));
-        smallest = off ? 1 : (int) (1.0E9 / SMALL_HZ / frameNanos);
     }
 
     public static void render(EntityRenderDispatcher dispatcher, Entity entity, double x, double y, double z, float yaw, float partialTick,
                               PoseStack poseStack, MultiBufferSource buffers, int light, Renderer original) {
         int k = interval;
-        if (off || k <= 1 && smallest <= 1 || recording != null || !CoOConfig.vanillaReuseEntityMeshes || buffers instanceof OutlineBufferSource || !eligible(dispatcher, entity)) {
+        if (off || k <= 1 || recording != null || !CoOConfig.vanillaReuseEntityMeshes || buffers instanceof OutlineBufferSource || !eligible(dispatcher, entity)) {
             original.render(entity, x, y, z, yaw, partialTick, poseStack, buffers, light);
             return;
         }
@@ -119,15 +118,9 @@ public final class EntityMeshReuse {
             double distance = Math.sqrt(x * x + y * y + z * z);
             float pixels = (float) (entity.getBbHeight() / Math.max(distance, 0.5) * 0.5 * RenderSystem.getProjectionMatrix().m11()
                     * Minecraft.getInstance().getWindow().getHeight());
-            if (k > 1 && pixels < smallPixels) {
+            if (pixels < smallPixels) {
                 k = Math.min(k * (pixels < smallPixels * 0.5F ? 3 : 2), maxSmallInterval);
-            } else if (pixels < smallPixels * 0.5F) {
-                k = Math.max(1, Math.min(smallest, pixels < smallPixels * 0.25F ? 3 : 2));
             }
-        }
-        if (k <= 1) {
-            original.render(entity, x, y, z, yaw, partialTick, poseStack, buffers, light);
-            return;
         }
         Cache cache = ((Holder) entity).coo$meshCache();
         int key = entity instanceof LivingEntity living && (living.hurtTime > 0 || living.deathTime > 0) ? light | HURT : light;
@@ -201,6 +194,16 @@ public final class EntityMeshReuse {
 
     public static MultiBufferSource recorderFor(MultiBufferSource source) {
         return recording != null && source == RECORDER.delegate ? RECORDER : source;
+    }
+
+    public static VertexConsumer captureBypass(MultiBufferSource source, RenderType type, VertexConsumer target) {
+        return recording != null && source == RECORDER.delegate && !RECORDER.forwarding ? RECORDER.sink(type, target) : target;
+    }
+
+    public static void foreignFlush(com.mojang.blaze3d.vertex.BufferBuilder buffer) {
+        if (recording != null && !RECORDER.owns(buffer)) {
+            recording.unsafe = true;
+        }
     }
 
     public static void directDraw() {
@@ -592,6 +595,7 @@ public final class EntityMeshReuse {
         private Cache cache;
         private Sink[] sinks = new Sink[8];
         private int used;
+        private boolean forwarding;
 
         Recorder() {
             super(new com.mojang.blaze3d.vertex.BufferBuilder(256), new java.util.HashMap<>());
@@ -610,9 +614,25 @@ public final class EntityMeshReuse {
             }
         }
 
+        boolean owns(com.mojang.blaze3d.vertex.BufferBuilder buffer) {
+            return delegate instanceof MultiBufferSource.BufferSource source
+                    && (((BufferSourceBuilderAccessor) source).coo$builder() == buffer
+                    || ((BufferSourceFixedBuffersAccessor) source).coo$fixedBuffers().containsValue(buffer));
+        }
+
         @Override
         public VertexConsumer getBuffer(RenderType type) {
-            VertexConsumer target = delegate.getBuffer(type);
+            VertexConsumer target;
+            forwarding = true;
+            try {
+                target = delegate.getBuffer(type);
+            } finally {
+                forwarding = false;
+            }
+            return sink(type, target);
+        }
+
+        VertexConsumer sink(RenderType type, VertexConsumer target) {
             Cache cache = this.cache;
             if (cache == null) {
                 return target;

@@ -19,6 +19,10 @@ public final class SpreadEntityTicks {
         boolean coo$spreadPending();
 
         void coo$spreadPending(boolean pending);
+
+        int coo$drawnFrame();
+
+        void coo$drawnFrame(int frame);
     }
 
     private static final long SPREAD_WINDOW_NANOS = 25_000_000L;
@@ -41,7 +45,7 @@ public final class SpreadEntityTicks {
             return false;
         }
         Minecraft minecraft = Minecraft.getInstance();
-        if (entity == minecraft.getCameraEntity() || entity == minecraft.player) {
+        if (entity == minecraft.getCameraEntity() || entity == minecraft.player || drawnLately(entity)) {
             return false;
         }
         if (owner != level) {
@@ -53,6 +57,10 @@ public final class SpreadEntityTicks {
         ((Pending) entity).coo$spreadPending(true);
         QUEUE.add(entity);
         return true;
+    }
+
+    private static boolean drawnLately(Entity entity) {
+        return FrameStamp.frame - ((Pending) entity).coo$drawnFrame() <= 1;
     }
 
     private static boolean spreadable(Entity entity) {
@@ -95,6 +103,7 @@ public final class SpreadEntityTicks {
             discard();
             return;
         }
+        runDrawn();
         run(Math.min(QUEUE.size(), head + Math.max(1, perFrame)));
     }
 
@@ -109,6 +118,30 @@ public final class SpreadEntityTicks {
         }
     }
 
+    private static void runDrawn() {
+        ClientLevel level = owner;
+        Consumer<Entity> consumer = ticker;
+        draining = true;
+        try {
+            for (int index = head; index < QUEUE.size(); index++) {
+                Entity entity = QUEUE.get(index);
+                if (entity != null && drawnLately(entity)) {
+                    QUEUE.set(index, null);
+                    tick(level, consumer, entity);
+                }
+            }
+        } finally {
+            draining = false;
+        }
+    }
+
+    private static void tick(ClientLevel level, Consumer<Entity> consumer, Entity entity) {
+        ((Pending) entity).coo$spreadPending(false);
+        if (!entity.isRemoved() && !entity.isPassenger() && entity.level() == level) {
+            level.guardEntityTick(consumer, entity);
+        }
+    }
+
     private static void run(int end) {
         ClientLevel level = owner;
         Consumer<Entity> consumer = ticker;
@@ -118,9 +151,8 @@ public final class SpreadEntityTicks {
                 Entity entity = QUEUE.get(head);
                 QUEUE.set(head, null);
                 head++;
-                ((Pending) entity).coo$spreadPending(false);
-                if (!entity.isRemoved() && !entity.isPassenger() && entity.level() == level) {
-                    level.guardEntityTick(consumer, entity);
+                if (entity != null) {
+                    tick(level, consumer, entity);
                 }
             }
         } finally {
@@ -144,6 +176,7 @@ public final class SpreadEntityTicks {
     }
 
     public static float partialTick(Entity entity, float partialTick) {
+        ((Pending) entity).coo$drawnFrame(FrameStamp.frame);
         return ((Pending) entity).coo$spreadPending() ? 1.0F : partialTick;
     }
 }

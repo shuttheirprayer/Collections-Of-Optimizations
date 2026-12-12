@@ -760,6 +760,8 @@
     "geckolib.MixinGeoArmorRendererMeshReuse",
     "vanilla.MixinVertexBufferMeshReuse",
     "vanilla.MixinRenderTypeMeshReuse",
+    "vanilla.MixinBufferSourceMeshReuse",
+    "vanilla.BufferSourceBuilderAccessor",
     "vanilla.MixinBlockEntityMeshHolder",
     "vanilla.MixinBlockEntityRenderDispatcherMeshReuse",
     "emf.MixinEmfVariableFactoryPatterns",
