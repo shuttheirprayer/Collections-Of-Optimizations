@@ -119,6 +119,7 @@ public class CoOMixinPlugin implements IMixinConfigPlugin {
             Map.entry("pehkui", "pehkui"),
             Map.entry("relics", "relics"),
             Map.entry("morerelics", "morerelics"),
+            Map.entry("musketmod", "musketmod"),
             Map.entry("terracurio", "confluence"),
             Map.entry("cosmeticarmor", "cosmeticarmorreworked"),
             Map.entry("morehitboxes", "morehitboxes"),
@@ -372,6 +373,7 @@ public class CoOMixinPlugin implements IMixinConfigPlugin {
             Map.entry("pehkui", "3.8.2+1.20.1-forge"),
             Map.entry("relics", "0.8.0.13"),
             Map.entry("morerelics", "1.7.7"),
+            Map.entry("musketmod", "1.5.4"),
             Map.entry("terracurio", "0.1.13"),
             Map.entry("cosmeticarmor", "1.20.1-v1a"),
             Map.entry("morehitboxes", "1.9.2"),
@@ -670,9 +672,14 @@ public class CoOMixinPlugin implements IMixinConfigPlugin {
     private static final Map<String, List<String>> GROUP_MIXINS = new HashMap<>();
     private static final Pattern VERSION_LINE = Pattern.compile("^(\\d+)(?:\\.(\\d+))?");
     private static MixinFitCheck fitCheck;
+    private static boolean loaded;
 
     @Override
     public void onLoad(String mixinPackage) {
+        if (loaded) {
+            return;
+        }
+        loaded = true;
         if (!isModPresent("mcreator_mem_fix")) {
             McreatorVariableTransformer.install();
         }
@@ -680,7 +687,13 @@ public class CoOMixinPlugin implements IMixinConfigPlugin {
     }
 
     private static void loadGroupMixins() {
-        try (InputStream in = CoOMixinPlugin.class.getClassLoader().getResourceAsStream("collections_of_optimizations.mixins.json")) {
+        for (String file : List.of("collections_of_optimizations.mixins.json", "collections_of_optimizations.optional.mixins.json")) {
+            loadGroupMixins(file);
+        }
+    }
+
+    private static void loadGroupMixins(String file) {
+        try (InputStream in = CoOMixinPlugin.class.getClassLoader().getResourceAsStream(file)) {
             if (in == null) {
                 return;
             }

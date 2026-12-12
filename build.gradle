@@ -80,6 +80,7 @@ mixin {
     add sourceSets.main, "${mod_id}.refmap.json"
 
     config "${mod_id}.mixins.json"
+    config "${mod_id}.optional.mixins.json"
 }
 
 afterEvaluate {
@@ -196,6 +197,7 @@ compileOnly files('libs-compile/monsterexpansion-1.20.1-v0.7.6.jar')
 
     compileOnly files('libs-compile/netherexp-2.3.5-apionly.jar')
     compileOnly files('libs-compile/armageddon-3.0.05.jar')
+    compileOnly files('libs-compile/musketmod-1.20.1-forge-1.5.4.jar')
     compileOnly files('libs-compile/CerbonsApi-Forge-1.20.1-1.0.0.jar')
     compileOnly files('libs-compile/adamsarsplus-1.20.1-5.0.3.jar')
     compileOnly files('libs-compile/duplicationless-1.20.1-1.2.1.jar')

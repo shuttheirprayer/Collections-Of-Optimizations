@@ -54,7 +54,7 @@ public final class WrState {
             return entity.getCapability(PossessedCapabilityProvider.CAP).map(PossessedCapability::isPossessed).orElse(false);
         }
         PossessedCapability cap = cap(entity);
-        return cap != null && cap.possessionTime > 0;
+        return cap != null && cap.possessionTime > 0 && entity.getCapability(PossessedCapabilityProvider.CAP).isPresent();
     }
 
     public static boolean isIdle(PossessedCapability cap) {

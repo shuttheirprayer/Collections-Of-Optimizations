@@ -1,0 +1,25 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.misanthropy.collections_of_optimizations.mixin",
+  "plugin": "com.misanthropy.collections_of_optimizations.core.CoOMixinPlugin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "collections_of_optimizations.refmap.json",
+  "injectors": {
+    "defaultRequire": 0
+  },
+  "overwrites": {
+    "conformVisibility": true,
+    "requireAnnotations": true
+  },
+  "mixins": [
+    "enigmaticlegacy.MixinEnigmaticCreativeTabContents",
+    "alexscaves.MixinAlexsCavesTrackedBroadcast",
+    "alexsmobs.MixinAlexsMobsTrackedBroadcast",
+    "citadel.MixinCitadelTrackedBroadcast",
+    "textanimator.MixinTextAnimatorCommonProxy",
+    "tomeofblood.MixinTobServerStartLog",
+    "mekaweapons.MixinMekaTanaSweepCooldown",
+    "timm.MixinTimmDebugLog"
+  ]
+}
