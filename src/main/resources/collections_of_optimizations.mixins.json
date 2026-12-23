@@ -255,6 +255,7 @@
     "supplementaries.MixinEndermanSkullWatch",
     "supplementaries.MixinBlockEntityInfoCapSync",
     "supplementaries.MixinColoredMapTint",
+    "supplementaries.MixinPlaceableBookSetup",
     "amendments.MixinWallLanternSway",
     "revelationfix.MixinEntityFluidStandScan",
     "revelationfix.MixinHurtByTargetGoalEvents",
