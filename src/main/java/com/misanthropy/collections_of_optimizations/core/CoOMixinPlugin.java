@@ -136,6 +136,7 @@ public class CoOMixinPlugin implements IMixinConfigPlugin {
             Map.entry("arseng", "arseng"),
             Map.entry("saintsdragons", "saintsdragons"),
             Map.entry("emf", "entity_model_features"),
+            Map.entry("epicfight", "epicfight"),
             Map.entry("etf", "entity_texture_features"),
             Map.entry("iceandfire", "iceandfire"),
             Map.entry("iafdragonfix", "iceandfire"),
@@ -294,7 +295,7 @@ public class CoOMixinPlugin implements IMixinConfigPlugin {
             "lionfishapi", "2.8,3.0",
             "immersiveweathering", "1.20.1-2.0.5",
             "timm", "1.1.0-Forge",
-            "touchnmotion", "1.0.4",
+            "touchnmotion", "1.0.4,1.0.5",
             "witherreincarnated", "1.0.5",
             "roacw", "1.2.4"
     );
@@ -382,11 +383,11 @@ public class CoOMixinPlugin implements IMixinConfigPlugin {
             Map.entry("witherreincarnated", "1.0.5"),
             Map.entry("roacw", "1.2.4"),
             Map.entry("subtleeffects", "1.15.1-hotfix.1"),
-            Map.entry("touchnmotion", "1.0.4"),
+            Map.entry("touchnmotion", "1.0.5"),
             Map.entry("immersiveweathering", "1.20.1-2.0.5"),
             Map.entry("tonsofenchants", "1.0.0"),
             Map.entry("arseng", "1.2.0"),
-            Map.entry("saintsdragons", "0.9.88"),
+            Map.entry("saintsdragons", "1.0.0b"),
             Map.entry("emf", "3.3.12"),
             Map.entry("etf", "7.2.6"),
             Map.entry("mowziesmobs", "1.8.2"),
@@ -437,7 +438,7 @@ public class CoOMixinPlugin implements IMixinConfigPlugin {
             Map.entry("immersivearmors", "1.7.2+1.20.1"),
             Map.entry("immersiveoptimization", "0.3.0"),
             Map.entry("chunksending", "1.20.1-4.1"),
-            Map.entry("starcatcher", "3.1.4.6-FORGE-1.20.1"),
+            Map.entry("starcatcher", "6.3-FORGE-1.20.1"),
             Map.entry("textanimator", "2.5.4"),
             Map.entry("itemfilters", "2001.1.0-build.59"),
             Map.entry("cognition", "2.4.12-1.20.1"),
@@ -516,10 +517,7 @@ public class CoOMixinPlugin implements IMixinConfigPlugin {
     );
 
     private static final Map<String, String[]> MIXIN_EXACT_VERSION = Map.ofEntries(
-            Map.entry("radium.MixinRadiumPartEntityCollisions", new String[]{"radium", "0.12.4+git.26c9d8e", "0.14.4+git.53d76d5"}),
-            Map.entry("radium.MixinRadiumEntityTouchableFlag", new String[]{"radium", "0.12.4+git.26c9d8e", "0.14.4+git.53d76d5"}),
-            Map.entry("radium.MixinRadiumHashPaletteCopy", new String[]{"radium", "0.12.4+git.26c9d8e", "0.14.4+git.53d76d5"}),
-            Map.entry("radium.MixinRadiumBorderListeners", new String[]{"radium", "0.12.4+git.26c9d8e", "0.14.4+git.53d76d5"}),
+            Map.entry("ftbchunks.MixinMapRegionData", new String[]{"ftbchunks", "2001.3.8"}),
             Map.entry("create.MixinContraptionCollisionUnion", new String[]{"create", "6.0.8"}),
             Map.entry("species.MixinSpeciesRenderListener", new String[]{"species", "3.5"}),
             Map.entry("cbc.MixinCbcAutocannonSeat", new String[]{"createbigcannons", "5.11.4"}),
@@ -891,6 +889,45 @@ public class CoOMixinPlugin implements IMixinConfigPlugin {
                     return false;
                 }
             }
+        }
+        if (group.equals("radium") && modVersion("radium").equals("0.15.0+git.626588c")
+                && !remainder.equals("radium.MixinRadiumMethodOverrideScan")) {
+            if (WARNED_GROUPS.add("radium:upstream")) {
+                LOGGER.info("Radium 0.15.0 already includes the multipart collision, touchable flag, palette copy and border listener fixes");
+            }
+            return false;
+        }
+        if (group.equals("bossesrise") && majorVersion("block_factorys_bosses") == 2) {
+            if (WARNED_GROUPS.add("bossesrise:upstream")) {
+                LOGGER.info("Bosses'Rise 2 replaced the cinematic and VFX procedures targeted by these patches");
+            }
+            return false;
+        }
+        if (group.equals("touchnmotion") && isModPresent("sable")
+                && (remainder.equals("touchnmotion.MixinSubLevelsAround")
+                || remainder.equals("touchnmotion.MixinTerrainBalanceFloor")
+                || remainder.equals("touchnmotion.MixinStrideProbe")
+                || remainder.equals("touchnmotion.MixinWallStanceProbe"))) {
+            return false;
+        }
+        if (remainder.equals("etf.MixinEntityMeshSinkEtf")
+                && !modHasResource("entity_texture_features", "traben/entity_texture_features/utils/URenderTypeToVertexConsumer.class")) {
+            return false;
+        }
+        if ((remainder.equals("asyncparticles.MixinLevelChunkSectionParticleGuard")
+                || remainder.equals("asyncparticles.MixinLevelChunkParticleThreadBlockEntity")
+                || remainder.equals("asyncparticles.ChunkAccessBlockEntityMapsAccessor"))
+                && (!modHasResource("asyncparticles", "forge/fun/qu_an/minecraft/asyncparticles/client/util/ThreadUtil.class")
+                || !modHasResource("asyncparticles", "forge/fun/qu_an/minecraft/asyncparticles/client/util/TrackedWriteMap.class"))) {
+            return false;
+        }
+        if (group.equals("saintsdragons") && majorVersion("saintsdragons") == 1
+                && (remainder.equals("saintsdragons.MixinSaintsDragonsShakeScan")
+                || remainder.equals("saintsdragons.MixinIgnivorusSkyfallScan"))) {
+            return false;
+        }
+        if (remainder.equals("starcatcher.MixinStarcatcherTournamentProfile") && majorVersion("starcatcher") >= 4) {
+            return false;
         }
         String[] pinned = MIXIN_EXACT_VERSION.get(remainder);
         if (pinned != null && !Arrays.asList(pinned).subList(1, pinned.length).contains(modVersion(pinned[0]))) {

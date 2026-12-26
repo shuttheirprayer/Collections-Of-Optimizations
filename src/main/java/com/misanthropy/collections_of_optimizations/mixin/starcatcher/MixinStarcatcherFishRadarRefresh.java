@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Pseudo
-@Mixin(targets = "com.wdiscute.starcatcher.fishspotter.FishRadarLayer", remap = false)
+@Mixin(targets = {"com.wdiscute.starcatcher.fishspotter.FishRadarLayer", "com.wdiscute.starcatcher.locators.FishRadarLayer"}, remap = false)
 public abstract class MixinStarcatcherFishRadarRefresh {
 
     @Unique

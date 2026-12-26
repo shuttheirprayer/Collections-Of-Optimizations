@@ -806,6 +806,7 @@ public final class CoOConfig {
     public static boolean textanimatorSkipIdleTypewriterProbe = true;
     public static boolean textanimatorParseParamsWithoutExceptions = true;
     public static boolean itemfiltersCacheTagFilterKeys = true;
+    public static boolean epicfightDiscardInvalidTrails = true;
     public static boolean asyncparticlesConstantSamplerNames = true;
 
     public static boolean cognitionSkipClientInfection = true;
@@ -1509,9 +1510,9 @@ public final class CoOConfig {
                 .define("skipBatchingWithoutShaders", true), v -> oculusSkipBatchingWithoutShaders = v);
         builder.pop();
 
-        builder.comment("Armour model patches.").push("armor");
+        builder.comment("Armor model patches.").push("armor");
         gate(builder
-                .comment("Reuse the baked model parts an armour item builds for itself instead of baking them again on every call. Eighty six armour items in this pack build a whole model from scratch each time the game asks what model they use, and asking happens several times a frame per worn piece. With asynchronous model loading installed each of those bakes parks the render thread until a worker finishes. The reuse is limited to models built inside an armour model lookup and is dropped on a resource reload. Client.")
+                .comment("Reuse the baked model parts an armor item builds for itself instead of baking them again on every call. Eighty six armor items in this pack build a whole model from scratch each time the game asks what model they use, and asking happens several times a frame per worn piece. With asynchronous model loading installed each of those bakes parks the render thread until a worker finishes. The reuse is limited to models built inside an armour model lookup and is dropped on a resource reload. Client.")
                 .define("cacheArmorModelBakes", true), v -> vanillaCacheArmorModelBakes = v);
         gate(builder
                 .comment("Remember the edge list of a block outline shape instead of walking the shape again every frame. The walk is the same work for the same block and the game repeats it once per frame for whatever you are looking at, which at a few hundred frames a second is a few hundred identical walks a second. The drawing itself is unchanged. Client.")
@@ -3683,6 +3684,11 @@ public final class CoOConfig {
         gate(builder
                 .comment("Remember the texture Entity Texture Features made for each mob texture and hand the same one back. Its own cache missed for some textures every time a buffer was opened for them, so in a fight it built new texture records every frame, each one checking for variants again. Cleared with the mod's own reset on a resource reload. Client.")
                 .define("textureMemo", true), v -> etfTextureMemo = v);
+        builder.pop();
+
+        builder.comment("Epic Fight patches.").push("epicfight");
+        gate(builder.comment("Stop a weapon trail if its joint no longer exists on the current armature. Epic Fight otherwise crashes while ticking the particle. Client.")
+                .define("discardInvalidTrails", true), v -> epicfightDiscardInvalidTrails = v);
         builder.pop();
 
         builder.comment("Async Particles patches.").push("asyncparticles");

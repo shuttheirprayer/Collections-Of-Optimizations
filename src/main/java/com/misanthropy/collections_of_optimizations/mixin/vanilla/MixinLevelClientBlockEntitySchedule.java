@@ -8,7 +8,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.TickingBlockEntity;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -17,7 +16,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Mixin(Level.class)
@@ -32,19 +30,7 @@ public abstract class MixinLevelClientBlockEntitySchedule {
     protected List<TickingBlockEntity> blockEntityTickers;
 
     @Shadow
-    @Final
-    private List<TickingBlockEntity> pendingBlockEntityTickers;
-
-    @Shadow
     private boolean tickingBlockEntities;
-
-    @Shadow(remap = false)
-    @Final
-    private ArrayList<BlockEntity> freshBlockEntities;
-
-    @Shadow(remap = false)
-    @Final
-    private ArrayList<BlockEntity> pendingFreshBlockEntities;
 
     @Shadow
     public abstract ProfilerFiller getProfiler();
@@ -55,27 +41,13 @@ public abstract class MixinLevelClientBlockEntitySchedule {
     @Shadow
     public abstract boolean shouldTickBlocksAt(BlockPos pos);
 
-    @Inject(method = "tickBlockEntities", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "tickBlockEntities", at = @At(value = "INVOKE", target = "Ljava/util/List;iterator()Ljava/util/Iterator;"), cancellable = true)
     private void coo$scheduledClientBlockEntities(CallbackInfo ci) {
         if (!this.isClientSide || !CoOConfig.vanillaScheduleClientBlockEntities) {
             return;
         }
         ci.cancel();
         ProfilerFiller profiler = this.getProfiler();
-        profiler.push("blockEntities");
-        if (!this.pendingFreshBlockEntities.isEmpty()) {
-            this.freshBlockEntities.addAll(this.pendingFreshBlockEntities);
-            this.pendingFreshBlockEntities.clear();
-        }
-        this.tickingBlockEntities = true;
-        if (!this.freshBlockEntities.isEmpty()) {
-            this.freshBlockEntities.forEach(BlockEntity::onLoad);
-            this.freshBlockEntities.clear();
-        }
-        if (!this.pendingBlockEntityTickers.isEmpty()) {
-            this.blockEntityTickers.addAll(this.pendingBlockEntityTickers);
-            this.pendingBlockEntityTickers.clear();
-        }
         Level level = (Level) (Object) this;
         long now = this.getGameTime();
         List<TickingBlockEntity> tickers = this.blockEntityTickers;

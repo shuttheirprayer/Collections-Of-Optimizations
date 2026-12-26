@@ -974,6 +974,7 @@
     "emf.MixinEMFResourceCaching",
     "emf.MixinASMParserReuse",
     "emf.MixinMathExpressionParserTokens",
+    "epicfight.MixinAnimationTrailParticle",
     "etf.MixinRandomPropertyException",
     "etf.EtfManagerAccessor",
     "etf.MixinEtfTextureMemo",

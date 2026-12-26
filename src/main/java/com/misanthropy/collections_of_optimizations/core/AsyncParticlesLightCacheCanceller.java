@@ -14,7 +14,8 @@ public final class AsyncParticlesLightCacheCanceller implements MixinCanceller {
 
     @Override
     public boolean shouldCancel(List<String> targetClassNames, String mixinClassName) {
-        if (!CANCELLED.equals(mixinClassName)) {
+        if (!CANCELLED.equals(mixinClassName)
+                || !CoOMixinPlugin.willApply("com.misanthropy.collections_of_optimizations.mixin.asyncparticles.MixinParticleLeanLightCache")) {
             return false;
         }
         LOGGER.info("Replacing {} with asyncparticles.MixinParticleLeanLightCache", mixinClassName);

@@ -23,6 +23,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import org.joml.Matrix3f;
@@ -64,6 +65,13 @@ public final class EntityMeshReuse {
     private static final Map<VertexFormat, int[]> PART_ORDER = new IdentityHashMap<>();
     private static final Set<EntityType<?>> UNSAFE = Collections.newSetFromMap(new IdentityHashMap<>());
     private static final Set<BlockEntityType<?>> UNSAFE_BLOCK_ENTITIES = Collections.newSetFromMap(new IdentityHashMap<>());
+    static {
+        BlockEntityType<?> lantern = net.minecraftforge.registries.ForgeRegistries.BLOCK_ENTITY_TYPES.getValue(ResourceLocation.fromNamespaceAndPath("swinginglanterns", "lantern"));
+        if (lantern != null) {
+            UNSAFE_BLOCK_ENTITIES.add(lantern);
+        }
+    }
+
     private static final Recorder RECORDER = new Recorder();
     private static final Matrix4f DELTA = new Matrix4f();
     private static final Matrix3f DELTA_NORMAL = new Matrix3f();

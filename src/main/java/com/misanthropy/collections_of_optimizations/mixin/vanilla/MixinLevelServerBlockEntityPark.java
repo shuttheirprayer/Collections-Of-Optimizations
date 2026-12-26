@@ -9,7 +9,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.TickingBlockEntity;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -35,19 +34,7 @@ public abstract class MixinLevelServerBlockEntityPark {
     protected List<TickingBlockEntity> blockEntityTickers;
 
     @Shadow
-    @Final
-    private List<TickingBlockEntity> pendingBlockEntityTickers;
-
-    @Shadow
     private boolean tickingBlockEntities;
-
-    @Shadow(remap = false)
-    @Final
-    private ArrayList<BlockEntity> freshBlockEntities;
-
-    @Shadow(remap = false)
-    @Final
-    private ArrayList<BlockEntity> pendingFreshBlockEntities;
 
     @Shadow
     public abstract ProfilerFiller getProfiler();
@@ -67,7 +54,7 @@ public abstract class MixinLevelServerBlockEntityPark {
     @Unique
     private int coo$seenVersion;
 
-    @Inject(method = "tickBlockEntities", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "tickBlockEntities", at = @At(value = "INVOKE", target = "Ljava/util/List;iterator()Ljava/util/Iterator;"), cancellable = true)
     private void coo$parkDormantBlockEntities(CallbackInfo ci) {
         if (this.isClientSide) {
             return;
@@ -80,20 +67,6 @@ public abstract class MixinLevelServerBlockEntityPark {
         }
         ci.cancel();
         ProfilerFiller profiler = this.getProfiler();
-        profiler.push("blockEntities");
-        if (!this.pendingFreshBlockEntities.isEmpty()) {
-            this.freshBlockEntities.addAll(this.pendingFreshBlockEntities);
-            this.pendingFreshBlockEntities.clear();
-        }
-        this.tickingBlockEntities = true;
-        if (!this.freshBlockEntities.isEmpty()) {
-            this.freshBlockEntities.forEach(BlockEntity::onLoad);
-            this.freshBlockEntities.clear();
-        }
-        if (!this.pendingBlockEntityTickers.isEmpty()) {
-            this.blockEntityTickers.addAll(this.pendingBlockEntityTickers);
-            this.pendingBlockEntityTickers.clear();
-        }
         if (this.coo$parked != null && !this.coo$parked.isEmpty()) {
             int version = TickingChanges.VERSION.get();
             if (!CoOConfig.vanillaUnparkOnTickingChange || version != this.coo$seenVersion || this.getGameTime() % 20L == 0L) {
