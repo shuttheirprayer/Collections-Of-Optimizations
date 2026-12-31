@@ -15,9 +15,10 @@ import org.apache.logging.log4j.Logger;
 import java.io.PrintWriter;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -28,8 +29,7 @@ public final class GuardedEvents {
     private static final Object UNKNOWN = new Object();
 
     private static volatile boolean broken;
-    private static boolean ready;
-    private static IEventBus bus;
+    private static volatile IEventBus bus;
     private static int busId;
     private static boolean trackPhases;
     private static Field shutdownField;
@@ -46,7 +46,7 @@ public final class GuardedEvents {
     }
 
     public static boolean post(IEventBus target, Event event) {
-        if (broken || !CoOConfig.vanillaGuardedEvents || target != MinecraftForge.EVENT_BUS || !init(target)) {
+        if (broken || !CoOConfig.vanillaGuardedEvents || target != MinecraftForge.EVENT_BUS || (bus != target && !init(target))) {
             return target.post(event);
         }
         try {
@@ -64,8 +64,8 @@ public final class GuardedEvents {
             PLANS.put(event.getClass(), plan);
         }
         int[] picked = plan.select(event);
-        if (CoOConfig.vanillaSpreadClientTickListeners && event instanceof TickEvent tick && tick.phase == TickEvent.Phase.END
-                && (tick instanceof TickEvent.ClientTickEvent || (tick instanceof TickEvent.PlayerTickEvent && tick.side == LogicalSide.CLIENT))) {
+        if (CoOConfig.vanillaSpreadClientTickListeners && event instanceof TickEvent tick
+                && tick.phase == TickEvent.Phase.END && clientTick(tick)) {
             SpreadClientTickListeners.queue(target, exceptionHandler, event, all, picked);
             return false;
         }
@@ -81,8 +81,15 @@ public final class GuardedEvents {
         return event.isCanceled();
     }
 
+    private static boolean clientTick(TickEvent tick) {
+        if (tick instanceof TickEvent.ClientTickEvent) return true;
+        if (!(tick instanceof TickEvent.PlayerTickEvent player) || tick.side != LogicalSide.CLIENT) return false;
+        Level level = player.player.level();
+        return level != null && level.isClientSide;
+    }
+
     private static synchronized boolean init(IEventBus target) {
-        if (ready) {
+        if (bus == target) {
             return true;
         }
         if (broken) {
@@ -119,7 +126,6 @@ public final class GuardedEvents {
             pending = cache;
             pendingGet = get;
             bus = target;
-            ready = true;
             return true;
         } catch (Throwable t) {
             broken = true;
@@ -128,7 +134,13 @@ public final class GuardedEvents {
         }
     }
 
-    private static Method methodOf(IEventListener listener) {
+    static IEventListener[] listeners(net.minecraftforge.eventbus.ListenerList list) {
+        IEventBus target = MinecraftForge.EVENT_BUS;
+        if (broken || bus != target && !init(target)) return null;
+        return list.getListeners(busId);
+    }
+
+    static Method methodOf(IEventListener listener) {
         try {
             if (!listener.getClass().getName().startsWith("net.minecraftforge.eventbus.ASMEventHandler")) {
                 return null;
@@ -147,7 +159,6 @@ public final class GuardedEvents {
         final List<ListenerGuards.Guard>[] guards;
         final Object[][] constants;
         final Class<?>[][] types;
-        final ClassLoader[] loaders;
         final Map<Object, int[]> byStage = new ConcurrentHashMap<>();
         final ClassValue<Slot> byClass = new ClassValue<>() {
             @Override
@@ -167,8 +178,8 @@ public final class GuardedEvents {
             guards = new List[n];
             constants = new Object[n][];
             types = new Class<?>[n][];
-            loaders = new ClassLoader[n];
-            List<Integer> all = new ArrayList<>();
+            int[] all = new int[n];
+            int included = 0;
             boolean any = false;
             StringBuilder dump = DUMP ? new StringBuilder() : null;
             for (int i = 0; i < n; i++) {
@@ -176,11 +187,11 @@ public final class GuardedEvents {
                 if (listener instanceof EventPriority) {
                     marker[i] = true;
                     if (trackPhases) {
-                        all.add(i);
+                        all[included++] = i;
                     }
                     continue;
                 }
-                all.add(i);
+                all[included++] = i;
                 Method method = methodOf(listener);
                 List<ListenerGuards.Guard> found = method == null ? null : ListenerGuards.analyze(method);
                 if (found == null && method != null && CoOConfig.vanillaSkipServerOnlyListenersOnClient
@@ -189,7 +200,7 @@ public final class GuardedEvents {
                 }
                 if (found != null) {
                     guards[i] = found;
-                    loaders[i] = method.getDeclaringClass().getClassLoader();
+                    ClassLoader loader = method.getDeclaringClass().getClassLoader();
                     constants[i] = new Object[found.size()];
                     types[i] = new Class<?>[found.size()];
                     for (int g = 0; g < found.size(); g++) {
@@ -197,10 +208,14 @@ public final class GuardedEvents {
                         constants[i][g] = UNKNOWN;
                         try {
                             if (guard.owner() != null) {
-                                Class<?> owner = Class.forName(guard.owner().replace('/', '.'), false, loaders[i]);
-                                constants[i][g] = owner.getField(guard.name()).get(null);
+                                Class<?> owner = Class.forName(guard.owner().replace('/', '.'), false, loader);
+                                Field field = owner.getField(guard.name());
+                                if (Modifier.isStatic(field.getModifiers()) && Modifier.isFinal(field.getModifiers())) {
+                                    Object constant = field.get(null);
+                                    if (constant != null) constants[i][g] = constant;
+                                }
                             } else if (guard.name() != null) {
-                                types[i][g] = Class.forName(guard.name().replace('/', '.'), false, loaders[i]);
+                                types[i][g] = Class.forName(guard.name().replace('/', '.'), false, loader);
                             }
                         } catch (Throwable ignored) {
                             constants[i][g] = UNKNOWN;
@@ -213,7 +228,7 @@ public final class GuardedEvents {
                     dump.append(found == null ? "  -    " : "  guard ").append(listener).append(found == null ? "" : " " + found).append('\n');
                 }
             }
-            everything = all.stream().mapToInt(Integer::intValue).toArray();
+            everything = included == n ? all : Arrays.copyOf(all, included);
             filterable = any;
             if (dump != null && DUMPED.putIfAbsent(eventType.getName() + "#" + n, Boolean.TRUE) == null) {
                 try {
@@ -244,6 +259,9 @@ public final class GuardedEvents {
             Object keyB;
             if (event instanceof net.minecraftforge.client.event.RenderLevelStageEvent stageEvent) {
                 stage = stageEvent.getStage();
+                if (stage == null) {
+                    return everything;
+                }
                 int[] cached = byStage.get(stage);
                 if (cached != null) {
                     return cached;
@@ -258,11 +276,17 @@ public final class GuardedEvents {
                 if (tick instanceof TickEvent.PlayerTickEvent playerTick) {
                     entity = playerTick.player.getClass();
                     Level l = playerTick.player.level();
-                    entityLevel = l == null ? null : l.getClass();
+                    if (l == null || l.isClientSide != (client == 1)) {
+                        return everything;
+                    }
+                    entityLevel = l.getClass();
                     slot = byClass.get(entity);
                     keyA = phase;
                     keyB = entityLevel;
                 } else if (tick instanceof TickEvent.LevelTickEvent levelTick) {
+                    if (levelTick.level.isClientSide != (client == 1)) {
+                        return everything;
+                    }
                     level = levelTick.level.getClass();
                     slot = byClass.get(level);
                     keyA = phase;
@@ -276,8 +300,11 @@ public final class GuardedEvents {
                 Entity e = render.getEntity();
                 entity = e.getClass();
                 Level l = e.level();
+                if (l == null || !l.isClientSide) {
+                    return everything;
+                }
                 client = 1;
-                entityLevel = l == null ? null : l.getClass();
+                entityLevel = l.getClass();
                 slot = byClass.get(entity);
                 keyA = null;
                 keyB = entityLevel;
@@ -285,10 +312,13 @@ public final class GuardedEvents {
                 Entity e = living.getEntity();
                 entity = e.getClass();
                 Level l = e.level();
-                client = l != null && l.isClientSide ? 1 : 0;
-                entityLevel = l == null ? null : l.getClass();
+                if (l == null) {
+                    return everything;
+                }
+                client = l.isClientSide ? 1 : 0;
+                entityLevel = l.getClass();
                 slot = byClass.get(entity);
-                keyA = null;
+                keyA = client == 1 ? LogicalSide.CLIENT : LogicalSide.SERVER;
                 keyB = entityLevel;
             } else {
                 return everything;
@@ -306,7 +336,7 @@ public final class GuardedEvents {
                     out[count++] = index;
                 }
             }
-            int[] picked = java.util.Arrays.copyOf(out, count);
+            int[] picked = count == everything.length ? everything : Arrays.copyOf(out, count);
             if (slot == null) {
                 if (byStage.size() < 4096) {
                     byStage.put(stage, picked);
@@ -383,7 +413,7 @@ public final class GuardedEvents {
                     return;
                 }
             }
-            Pick[] grown = java.util.Arrays.copyOf(current, current.length + 1);
+            Pick[] grown = Arrays.copyOf(current, current.length + 1);
             grown[current.length] = new Pick(a, b, picked);
             picks = grown;
         }

@@ -1,6 +1,7 @@
 package com.misanthropy.collections_of_optimizations.core;
 
 import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.*;
@@ -33,6 +34,9 @@ public final class ListenerGuards {
 
     private static final String MIXIN_MERGED = "Lorg/spongepowered/asm/mixin/transformer/meta/MixinMerged;";
     private static final String LEVEL_DESC = "Lnet/minecraft/world/level/Level;";
+    private static final String STAGE_TYPE = "net/minecraftforge/client/event/RenderLevelStageEvent$Stage";
+    private static final String PHASE_TYPE = "net/minecraftforge/event/TickEvent$Phase";
+    private static final String SIDE_TYPE = "net/minecraftforge/fml/LogicalSide";
 
     private ListenerGuards() {
     }
@@ -61,24 +65,35 @@ public final class ListenerGuards {
                 }
                 bytes = in.readAllBytes();
             }
-            ClassNode node = new ClassNode();
-            new ClassReader(bytes).accept(node, 0);
-            if (!internal.equals(node.name) || patched(owner, method.getName(), loader)) {
+            ClassReader reader = new ClassReader(bytes);
+            if (!internal.equals(reader.getClassName()) || patched(owner, method.getName(), loader)) {
                 return null;
             }
             String desc = Type.getMethodDescriptor(method);
-            for (MethodNode m : node.methods) {
-                if (m.name.equals(method.getName()) && m.desc.equals(desc)) {
-                    return guards(m, Modifier.isStatic(method.getModifiers()) ? 0 : 1);
+            class ListenerReader extends ClassVisitor {
+                MethodNode listener;
+
+                ListenerReader() {
+                    super(Opcodes.ASM9);
+                }
+
+                @Override
+                public MethodNode visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
+                    if (!name.equals(method.getName()) || !descriptor.equals(desc)) {
+                        return null;
+                    }
+                    return listener = new MethodNode(access, name, descriptor, signature, exceptions);
                 }
             }
-            return null;
+            ListenerReader visitor = new ListenerReader();
+            reader.accept(visitor, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+            return visitor.listener == null ? null : guards(visitor.listener, Modifier.isStatic(method.getModifiers()) ? 0 : 1);
         } catch (Throwable t) {
             return null;
         }
     }
 
-    private static boolean patched(Class<?> owner, String listener, ClassLoader loader) {
+    static boolean patched(Class<?> owner, String listener, ClassLoader loader) {
         try {
             java.util.Set<String> mixins = new java.util.HashSet<>();
             for (Method m : owner.getDeclaredMethods()) {
@@ -152,7 +167,11 @@ public final class ListenerGuards {
         List<Guard> out = new ArrayList<>();
         java.util.Map<Integer, Integer> aliases = new java.util.HashMap<>();
         AbstractInsnNode at = real(m.instructions.getFirst());
+        int remaining = m.instructions.size();
         while (at != null) {
+            if (remaining-- == 0) {
+                return null;
+            }
             if (!(at instanceof VarInsnNode load) || load.getOpcode() != Opcodes.ALOAD) {
                 break;
             }
@@ -217,15 +236,13 @@ public final class ListenerGuards {
             }
 
             if ((value == ENTITY || value == LEVEL || value == ENTITY_LEVEL) && cursor instanceof VarInsnNode store
-                    && store.getOpcode() == Opcodes.ASTORE && store.var != slot) {
-                AbstractInsnNode after = real(store.getNext());
-                boolean pattern = after instanceof VarInsnNode reload && reload.getOpcode() == Opcodes.ALOAD && reload.var == store.var
-                        && real(reload.getNext()) instanceof TypeInsnNode check && check.getOpcode() == Opcodes.INSTANCEOF;
-                if (!pattern) {
-                    aliases.put(store.var, value);
-                    at = after;
-                    continue;
+                    && store.getOpcode() == Opcodes.ASTORE) {
+                if (store.var == slot) {
+                    break;
                 }
+                aliases.put(store.var, value);
+                at = real(store.getNext());
+                continue;
             }
             String owner = null;
             String name = null;
@@ -236,6 +253,9 @@ public final class ListenerGuards {
                     break;
                 }
                 owner = constant.owner;
+                if (!owner.equals(value == STAGE ? STAGE_TYPE : value == PHASE ? PHASE_TYPE : SIDE_TYPE)) {
+                    break;
+                }
                 name = constant.name;
                 cursor = real(cursor.getNext());
                 if (!(cursor instanceof JumpInsnNode j) || (j.getOpcode() != Opcodes.IF_ACMPEQ && j.getOpcode() != Opcodes.IF_ACMPNE)) {
@@ -244,13 +264,6 @@ public final class ListenerGuards {
                 jump = j;
                 pass = j.getOpcode() == Opcodes.IF_ACMPEQ;
             } else if (value == ENTITY || value == LEVEL || value == ENTITY_LEVEL) {
-                if (cursor instanceof VarInsnNode store && store.getOpcode() == Opcodes.ASTORE) {
-                    AbstractInsnNode reload = real(store.getNext());
-                    if (!(reload instanceof VarInsnNode r) || r.getOpcode() != Opcodes.ALOAD || r.var != store.var) {
-                        break;
-                    }
-                    cursor = real(reload.getNext());
-                }
                 if (!(cursor instanceof TypeInsnNode type) || type.getOpcode() != Opcodes.INSTANCEOF) {
                     break;
                 }

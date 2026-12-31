@@ -1,5 +1,7 @@
 package com.misanthropy.collections_of_optimizations.core;
 
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.level.LevelEvent;
 import com.misanthropy.collections_of_optimizations.CoOConfig;
 import com.misanthropy.collections_of_optimizations.mixin.vanilla.BoundTickingBlockEntityAccessor;
 import com.misanthropy.collections_of_optimizations.mixin.vanilla.RebindableTickingWrapperAccessor;
@@ -20,6 +22,15 @@ public final class SpreadBlockEntityTicks {
     private static int head;
     private static int perFrame;
     private static Level owner;
+
+    static {
+        MinecraftForge.EVENT_BUS.addListener((LevelEvent.Unload event) -> {
+            if (event.getLevel() == owner) {
+                discard();
+                owner = null;
+            }
+        });
+    }
 
     private SpreadBlockEntityTicks() {
     }

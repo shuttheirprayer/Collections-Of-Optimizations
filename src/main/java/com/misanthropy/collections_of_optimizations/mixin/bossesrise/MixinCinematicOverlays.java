@@ -33,7 +33,7 @@ public abstract class MixinCinematicOverlays {
     )
     private static List<Entity> coo$skipWhenNoBossLoaded(LevelAccessor world, Class<Entity> type, AABB box, Predicate<? super Entity> filter,
                                                          Operation<List<Entity>> original) {
-        if (CoOConfig.bossesriseNarrowCinematicScan && world instanceof Level level && level.isClientSide() && BossEntityScan.matches(level).isEmpty()) {
+        if (CoOConfig.bossesriseNarrowCinematicScan && world instanceof Level level && BossEntityScan.absent(level)) {
             return List.of();
         }
         return original.call(world, type, box, filter);

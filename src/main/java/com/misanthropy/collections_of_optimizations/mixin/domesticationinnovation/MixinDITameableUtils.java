@@ -3,6 +3,8 @@ package com.misanthropy.collections_of_optimizations.mixin.domesticationinnovati
 import com.github.alexthe666.citadel.server.entity.CitadelEntityData;
 import com.github.alexthe668.domesticationinnovation.DomesticationMod;
 import com.github.alexthe668.domesticationinnovation.server.entity.TameableUtils;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.misanthropy.collections_of_optimizations.CoOConfig;
 import com.misanthropy.collections_of_optimizations.core.DomesticationEnchantCache;
 import com.misanthropy.collections_of_optimizations.core.DomesticationHealers;
@@ -23,33 +25,30 @@ import java.util.List;
 @Mixin(value = TameableUtils.class, remap = false)
 public abstract class MixinDITameableUtils {
 
-    @Inject(method = "getEnchantLevel", at = @At("HEAD"), cancellable = true, require = 0)
-    private static void coo$fastEnchantLevel(LivingEntity entity, Enchantment enchantment, CallbackInfoReturnable<Integer> cir) {
+    @WrapMethod(method = "getEnchantLevel", require = 0)
+    private static int coo$fastEnchantLevel(LivingEntity entity, Enchantment enchantment, Operation<Integer> original) {
         if (!CoOConfig.domesticationinnovationFastEnchantLookup || entity == null || enchantment == null) {
-            return;
+            return original.call(entity, enchantment);
         }
         CompoundTag tag = CitadelEntityData.getCitadelTag(entity);
         if (tag == null || !tag.contains("StoredPetEnchantments")) {
-            cir.setReturnValue(0);
-            return;
+            return 0;
         }
         String key = DomesticationEnchantCache.keyOf(enchantment);
         if (key == null || !DomesticationMod.CONFIG.isEnchantEnabled(enchantment)) {
-            cir.setReturnValue(0);
-            return;
+            return 0;
         }
         ListTag list = tag.getList("StoredPetEnchantments", 10);
-        cir.setReturnValue(DomesticationEnchantCache.levelOf(list, key));
+        return DomesticationEnchantCache.levelOf(list, key);
     }
 
-    @Inject(method = "isTamed", at = @At("HEAD"), cancellable = true, require = 0)
-    private static void coo$skipUntameableTypes(Entity entity, CallbackInfoReturnable<Boolean> cir) {
-        if (!CoOConfig.domesticationinnovationSkipImpossibleTamedCheck) {
-            return;
+    @WrapMethod(method = "isTamed", require = 0)
+    private static boolean coo$skipUntameableTypes(Entity entity, Operation<Boolean> original) {
+        if (CoOConfig.domesticationinnovationSkipImpossibleTamedCheck
+                && (entity == null || !DomesticationTameable.canEverBeTamed(entity.getClass()))) {
+            return false;
         }
-        if (entity == null || !DomesticationTameable.canEverBeTamed(entity.getClass())) {
-            cir.setReturnValue(Boolean.FALSE);
-        }
+        return original.call(entity);
     }
 
     @Inject(method = "getNearbyHealers", at = @At("HEAD"), cancellable = true, require = 0)

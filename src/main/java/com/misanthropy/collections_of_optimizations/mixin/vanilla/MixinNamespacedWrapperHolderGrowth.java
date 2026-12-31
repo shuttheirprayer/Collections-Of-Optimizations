@@ -1,7 +1,7 @@
 package com.misanthropy.collections_of_optimizations.mixin.vanilla;
 
 import com.misanthropy.collections_of_optimizations.CoOConfig;
-import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import com.misanthropy.collections_of_optimizations.core.HolderGrowth;
 import it.unimi.dsi.fastutil.objects.ObjectList;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
@@ -20,8 +20,8 @@ public abstract class MixinNamespacedWrapperHolderGrowth<T> {
     @Inject(method = "onAdded", at = @At(value = "INVOKE", target = "Lit/unimi/dsi/fastutil/objects/ObjectList;size(I)V"))
     private void coo$growGeometrically(RegistryManager stage, int id, ResourceKey<T> key, T newValue, T oldValue,
                                        CallbackInfoReturnable<Holder.Reference<T>> cir) {
-        if (CoOConfig.vanillaGeometricHolderGrowth && holdersById instanceof ObjectArrayList<Holder.Reference<T>> list) {
-            list.ensureCapacity(id + 1);
+        if (CoOConfig.vanillaGeometricHolderGrowth) {
+            HolderGrowth.reserve(holdersById, id);
         }
     }
 }

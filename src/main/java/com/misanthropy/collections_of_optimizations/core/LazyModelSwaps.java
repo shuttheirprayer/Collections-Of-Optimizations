@@ -2,6 +2,7 @@ package com.misanthropy.collections_of_optimizations.core;
 
 import com.misanthropy.collections_of_optimizations.CoOConfig;
 import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.resources.ResourceLocation;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -15,7 +16,6 @@ import java.util.function.Function;
 public final class LazyModelSwaps {
 
     private static final Logger LOGGER = LogManager.getLogger("collections_of_optimizations");
-    private static final String EMULATED_REGISTRY = "org.embeddedt.modernfix.forge.dynresources.ModelBakeEventHelper$EmulatedModelRegistry";
 
     private static final ConcurrentHashMap<ResourceLocation, Pending> PENDING = new ConcurrentHashMap<>();
 
@@ -26,15 +26,15 @@ public final class LazyModelSwaps {
         if (!CoOConfig.hexereiLazyModelSwaps || !(DynamicBakedModelProvider.currentInstance instanceof LazySwapHook)) {
             return false;
         }
-        String type = registry.getClass().getName();
-        if (!EMULATED_REGISTRY.equals(type) && !(registry instanceof DynamicBakedModelProvider)) {
+        Map<ResourceLocation, BakedModel> target = registry instanceof ForwardingRegistry forwarding ? forwarding.coo$target() : registry;
+        if (!(target instanceof DynamicBakedModelProvider)) {
             return false;
         }
         Pending previous = PENDING.get(key);
         if (previous != null) {
             previous.resolve();
         }
-        PENDING.put(key, new Pending(key, registry, factory));
+        PENDING.put(key, new Pending(key, target, factory));
         return true;
     }
 
@@ -84,7 +84,11 @@ public final class LazyModelSwaps {
                 }
                 this.resolving = true;
                 try {
-                    this.registry.put(this.key, this.factory.apply(this.registry.get(this.key)));
+                    BakedModel model = this.registry.get(this.key);
+                    if (model == null) {
+                        model = this.registry.get(ModelBakery.MISSING_MODEL_LOCATION);
+                    }
+                    this.registry.put(this.key, this.factory.apply(model));
                 } catch (Throwable e) {
                     LOGGER.error("Deferred model swap for {} failed", this.key, e);
                 } finally {

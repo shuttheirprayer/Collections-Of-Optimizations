@@ -109,12 +109,15 @@ public class Collections_of_optimizations {
                 com.misanthropy.collections_of_optimizations.core.FlywheelWarm.register();
             }
             com.misanthropy.collections_of_optimizations.core.WarmInit.register();
+            com.misanthropy.collections_of_optimizations.core.PixelPacker.register();
             if (ModList.get().isLoaded("entity_texture_features")) {
                 com.misanthropy.collections_of_optimizations.core.EtfWarm.register();
             }
         }
         VehicleCount.register();
         com.misanthropy.collections_of_optimizations.core.ServerMobWarmup.register();
+        com.misanthropy.collections_of_optimizations.core.ParameterListEncodeCache.register();
+        com.misanthropy.collections_of_optimizations.core.PoiBlocks.register();
 
         GhostPlayerPurge.register();
         LeakProbe.register();

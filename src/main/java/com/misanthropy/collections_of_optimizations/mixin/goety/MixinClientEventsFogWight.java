@@ -5,6 +5,7 @@ import com.Polarice3.Goety.common.entities.hostile.Wight;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.misanthropy.collections_of_optimizations.CoOConfig;
+import com.misanthropy.collections_of_optimizations.core.EntityPresence;
 import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -32,6 +33,9 @@ public abstract class MixinClientEventsFogWight {
     private static Wight coo$cacheFogWightScan(Entity entity, Predicate<Wight> filter, Operation<Wight> original) {
         if (!CoOConfig.goetyCacheFogWightScan) {
             return original.call(entity, filter);
+        }
+        if (EntityPresence.skip(entity.level(), Wight.class)) {
+            return null;
         }
         long now = entity.level().getGameTime();
         if (coo$fogWightStamp != now) {

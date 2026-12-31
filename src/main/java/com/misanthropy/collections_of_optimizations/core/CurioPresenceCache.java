@@ -75,6 +75,9 @@ public final class CurioPresenceCache {
         if (equipped == null) {
             return null;
         }
+        if (equipped instanceof EquippedItemSet<Item> snapshot) {
+            return snapshot.anyInstanceOf(type);
+        }
         for (Item item : equipped) {
             if (type.isInstance(item)) {
                 return Boolean.TRUE;
@@ -98,7 +101,7 @@ public final class CurioPresenceCache {
             }
         }
 
-        Set<Item> built = build(entity);
+        Set<Item> built = build(entity, cached);
         if (built != null) {
             boolean lasting = (built == NO_INVENTORY || CoOConfig.curiosLastingMobPresence) && !(entity instanceof Player) && !entity.level().isClientSide;
             holder.coo$storeCurioPresence(built, lasting ? noInventoryStamp : stamp);
@@ -106,12 +109,16 @@ public final class CurioPresenceCache {
         return built;
     }
 
-    private static Set<Item> build(LivingEntity entity) {
+    private static Set<Item> build(LivingEntity entity, Set<Item> cached) {
         ICuriosItemHandler handler = CuriosApi.getCuriosInventory(entity).orElse(null);
         if (handler == null) {
             return NO_INVENTORY;
         }
 
+        boolean reuse = CoOConfig.curiosReuseEquippedSet && entity instanceof Player;
+        EquippedItemSet<Item> previous = reuse && cached instanceof EquippedItemSet<Item> snapshot ? snapshot : null;
+        EquippedItemSet<Item> building = null;
+        int count = 0;
         Set<Item> items = null;
         try {
             for (ICurioStacksHandler stacksHandler : handler.getCurios().values()) {
@@ -119,6 +126,10 @@ public final class CurioPresenceCache {
                 for (int i = 0, slots = stackHandler.getSlots(); i < slots; i++) {
                     ItemStack stack = stackHandler.getStackInSlot(i);
                     if (!stack.isEmpty()) {
+                        if (reuse) {
+                            building = EquippedItemSet.accept(previous, building, count++, stack.getItem());
+                            continue;
+                        }
                         if (items == null) {
                             items = new ReferenceOpenHashSet<>(8);
                         }
@@ -129,6 +140,7 @@ public final class CurioPresenceCache {
         } catch (RuntimeException exception) {
             return null;
         }
+        if (reuse) return EquippedItemSet.finish(previous, building, count);
         return items == null ? Collections.emptySet() : items;
     }
 }

@@ -1,5 +1,7 @@
 package com.misanthropy.collections_of_optimizations.core;
 
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.level.LevelEvent;
 import com.misanthropy.collections_of_optimizations.CoOConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -36,6 +38,18 @@ public final class SpreadEntityTicks {
     private static boolean draining;
     private static long lastDrain;
     private static long frameNanos = 4_000_000L;
+
+    static {
+        MinecraftForge.EVENT_BUS.addListener((LevelEvent.Unload event) -> {
+            if (event.getLevel() == owner) {
+                discard();
+                owner = null;
+                ticker = null;
+                perFrame = 0;
+                lastDrain = 0;
+            }
+        });
+    }
 
     private SpreadEntityTicks() {
     }

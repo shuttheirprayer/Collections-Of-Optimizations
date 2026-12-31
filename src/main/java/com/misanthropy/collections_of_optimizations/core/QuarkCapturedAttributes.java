@@ -1,5 +1,6 @@
 package com.misanthropy.collections_of_optimizations.core;
 
+import com.misanthropy.collections_of_optimizations.CoOConfig;
 import net.minecraft.world.item.ItemStack;
 
 import java.lang.invoke.MethodHandles;
@@ -16,14 +17,15 @@ public final class QuarkCapturedAttributes {
 
     private static VarHandle find() {
         try {
-            return MethodHandles.privateLookupIn(ItemStack.class, MethodHandles.lookup()).findVarHandle(ItemStack.class, "capturedAttributes", Map.class);
+            VarHandle field = MethodHandles.privateLookupIn(ItemStack.class, MethodHandles.lookup()).findVarHandle(ItemStack.class, "capturedAttributes", Map.class);
+            return field.isAccessModeSupported(VarHandle.AccessMode.SET) ? field : null;
         } catch (ReflectiveOperationException | RuntimeException e) {
             return null;
         }
     }
 
-    public static boolean ready() {
-        return FIELD != null;
+    public static Map<?, ?> initialMap() {
+        return FIELD != null && CoOConfig.quarkLazyCapturedAttributes ? null : new HashMap<>();
     }
 
     public static void ensure(ItemStack stack) {

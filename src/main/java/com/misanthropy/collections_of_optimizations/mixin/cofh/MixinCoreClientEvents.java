@@ -7,7 +7,6 @@ import com.misanthropy.collections_of_optimizations.CoOConfig;
 import com.misanthropy.collections_of_optimizations.core.TranslucentEntityScan;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
 import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.Mixin;
@@ -28,13 +27,9 @@ public abstract class MixinCoreClientEvents {
     )
     private static void coo$skipEmptyTranslucentPass(PoseStack pose, float partialTick, LevelRenderer levelRenderer,
                                                      Matrix4f projection, Operation<Void> original) {
-        if (CoOConfig.cofhCacheTranslucentRenderers) {
-            Minecraft minecraft = Minecraft.getInstance();
-            ClientLevel level = minecraft.level;
-            if (level != null
-                    && TranslucentEntityScan.matches(level, minecraft.getEntityRenderDispatcher()).isEmpty()) {
-                return;
-            }
+        if (CoOConfig.cofhCacheTranslucentRenderers && TranslucentEntityScan.empty(Minecraft.getInstance(), levelRenderer)) {
+            levelRenderer.renderBuffers.bufferSource().endBatch();
+            return;
         }
         original.call(pose, partialTick, levelRenderer, projection);
     }

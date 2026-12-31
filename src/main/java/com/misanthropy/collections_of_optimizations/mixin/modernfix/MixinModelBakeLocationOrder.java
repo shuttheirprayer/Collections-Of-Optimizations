@@ -3,6 +3,7 @@ package com.misanthropy.collections_of_optimizations.mixin.modernfix;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.misanthropy.collections_of_optimizations.CoOConfig;
+import com.misanthropy.collections_of_optimizations.core.BakeNames;
 import com.misanthropy.collections_of_optimizations.core.InsertionOrderedLinkedSet;
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
 import org.embeddedt.modernfix.forge.dynresources.ModelBakeEventHelper;
@@ -25,6 +26,8 @@ public abstract class MixinModelBakeLocationOrder {
         if (!CoOConfig.modernfixOrderedModelLocations) {
             return original.call(expected);
         }
-        return new InsertionOrderedLinkedSet<>(expected);
+        InsertionOrderedLinkedSet<Object> names = new InsertionOrderedLinkedSet<>(expected);
+        BakeNames.opened(names);
+        return names;
     }
 }

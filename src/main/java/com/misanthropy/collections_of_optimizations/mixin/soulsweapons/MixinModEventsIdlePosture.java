@@ -1,5 +1,6 @@
 package com.misanthropy.collections_of_optimizations.mixin.soulsweapons;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -14,32 +15,32 @@ import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.events.ModEvents;
 import net.soulsweaponry.registry.AttributeRegistry;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(value = ModEvents.class, remap = false)
 public abstract class MixinModEventsIdlePosture {
 
-    @Inject(method = "onLivingEntityTicks", at = @At("HEAD"), cancellable = true, require = 0)
-    private static void coo$skipIdleMob(LivingEvent.LivingTickEvent event, CallbackInfo ci) {
-        if (!CoOConfig.soulsweaponsSkipIdleBuildupTick) {
-            return;
+    @WrapMethod(method = "onLivingEntityTicks", require = 0)
+    private static void coo$skipIdleMob(LivingEvent.LivingTickEvent event, Operation<Void> original) {
+        if (!CoOConfig.soulsweaponsSkipIdleBuildupTick || !coo$idleMob(event.getEntity())) {
+            original.call(event);
         }
-        LivingEntity entity = event.getEntity();
+    }
+
+    @Unique
+    private static boolean coo$idleMob(LivingEntity entity) {
         int frostInterval = (int) ConfigConstructor.frost_reduction_interval;
         if (entity instanceof Player || frostInterval <= 0 || entity.tickCount % frostInterval == 0
                 || (int) ConfigConstructor.max_bleed < 1 || (int) ConfigConstructor.max_frost_buildup < 1 || EntityPosture.BASE_POSTURE < 0) {
-            return;
+            return false;
         }
         CompoundTag data = entity.getPersistentData();
         if (data.getInt("posture") > 0 || data.getInt("bleed") > 0 || data.getInt("frost_status") > 0) {
-            return;
+            return false;
         }
         AttributeInstance bonus = entity.getAttribute(AttributeRegistry.BASE_POSTURE_INCREASE.get());
-        if (bonus == null || bonus.getValue() >= 0.0D) {
-            ci.cancel();
-        }
+        return bonus == null || bonus.getValue() >= 0.0D;
     }
 
     @WrapOperation(

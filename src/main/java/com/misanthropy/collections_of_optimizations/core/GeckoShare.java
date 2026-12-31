@@ -13,11 +13,12 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class GeckoShare {
 
     private static final long IDLE_NANOS = 10_000_000_000L;
+    private static final long TOUCH_NANOS = 100_000_000L;
     private static final ConcurrentHashMap<Long, Constant> CONSTANTS = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<Long, MolangValue> VALUES = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<Frame, Keyframe<IValue>> FRAMES = new ConcurrentHashMap<>();
     private static final List<IValue> NO_ARGS = ObjectLists.emptyList();
-    private static volatile long lastUse;
+    private static volatile long lastUse = System.nanoTime() - TOUCH_NANOS * 2;
 
     private GeckoShare() {
     }
@@ -26,7 +27,6 @@ public final class GeckoShare {
     }
 
     public static Constant constant(Constant made) {
-        lastUse = System.nanoTime();
         Constant shared = CONSTANTS.putIfAbsent(Double.doubleToRawLongBits(made.get()), made);
         return shared != null ? shared : made;
     }
@@ -35,7 +35,6 @@ public final class GeckoShare {
         if (made.getClass() != MolangValue.class || made.isReturnValue() || made.getValueHolder().getClass() != Constant.class) {
             return made;
         }
-        lastUse = System.nanoTime();
         MolangValue shared = VALUES.putIfAbsent(Double.doubleToRawLongBits(made.get()), made);
         return shared != null ? shared : made;
     }
@@ -44,7 +43,6 @@ public final class GeckoShare {
         if (!made.easingArgs().isEmpty()) {
             return made;
         }
-        lastUse = System.nanoTime();
         Frame key = new Frame(Double.doubleToRawLongBits(made.length()), made.startValue(), made.endValue(), made.easingType());
         Keyframe<IValue> shared = FRAMES.get(key);
         if (shared == null) {
@@ -55,6 +53,13 @@ public final class GeckoShare {
             }
         }
         return shared;
+    }
+
+    static void touch() {
+        long now = System.nanoTime();
+        if (now - lastUse > TOUCH_NANOS) {
+            lastUse = now;
+        }
     }
 
     public static void trim() {

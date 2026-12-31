@@ -1,5 +1,7 @@
 package com.misanthropy.collections_of_optimizations.mixin.alexscaves;
 
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.level.LevelEvent;
 import com.github.alexmodguy.alexscaves.server.level.biome.BiomeSampler;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -32,6 +34,16 @@ public abstract class MixinBiomeSamplerTickCache {
     private static int coo$bx, coo$by, coo$bz;
     @Unique
     private static boolean coo$active;
+
+    static {
+        MinecraftForge.EVENT_BUS.addListener((LevelEvent.Unload event) -> {
+            if (event.getLevel() instanceof Level level && level.isClientSide && coo$manager == level.getBiomeManager()) {
+                coo$active = false;
+                coo$manager = null;
+                java.util.Arrays.fill(coo$holders, null);
+            }
+        });
+    }
 
     @Unique
     private static void coo$prepare(LevelReader level, Vec3 quartPos) {

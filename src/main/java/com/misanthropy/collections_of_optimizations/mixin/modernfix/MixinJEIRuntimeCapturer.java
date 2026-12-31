@@ -1,7 +1,9 @@
 package com.misanthropy.collections_of_optimizations.mixin.modernfix;
 
 import com.misanthropy.collections_of_optimizations.CoOConfig;
+import com.misanthropy.collections_of_optimizations.core.EarlyCreativeSearch;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenCustomHashMap;
+import mezz.jei.api.runtime.IJeiRuntime;
 import mezz.jei.library.runtime.JeiRuntime;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -12,6 +14,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.Collection;
@@ -26,6 +29,11 @@ public abstract class MixinJEIRuntimeCapturer {
 
     @Shadow
     private static Set<CreativeModeTab> representedTabs;
+
+    @Inject(method = "onRuntimeAvailable", at = @At("TAIL"), require = 0)
+    private void coo$repeatEarlySearch(IJeiRuntime runtime, CallbackInfo ci) {
+        EarlyCreativeSearch.indexReady();
+    }
 
     @Inject(
             method = "getRepresentedTabs",

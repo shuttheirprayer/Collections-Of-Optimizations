@@ -25,14 +25,11 @@ public final class FrameWorkBudget {
     public static long cutFrames;
     public static long hardFrames;
 
-    private static int taskOverruns;
-    private static int lightOverruns;
+    private static final FrameQueueDebt TASKS = new FrameQueueDebt();
     private static long frameStart;
     private static long frameEma = 2_000_000L;
     private static long spent;
     private static long callStart;
-    private static long tasksBehindSince;
-    private static long lightBehindSince;
     private static int ticksDue;
 
     private FrameWorkBudget() {
@@ -69,13 +66,13 @@ public final class FrameWorkBudget {
         return ticksDue > 0 ? Math.min(base, tickFrameNanos) : base;
     }
 
-    public static long budgetNanos(int pending) {
+    public static long budgetNanos(int pending, FrameQueueDebt light) {
         if (!governor) {
             return Math.min(maxNanos, baseNanos + perItemNanos * pending);
         }
         long now = System.nanoTime();
         callStart = now;
-        return Math.max(minNanos / 2L, allowance(now, lightBehindSince) - spent);
+        return Math.max(minNanos / 2L, allowance(now, light.since()) - spent);
     }
 
     public static boolean isClientLoop(BlockableEventLoop<?> loop) {
@@ -94,48 +91,39 @@ public final class FrameWorkBudget {
         }
         long deadline;
         if (governor) {
-            deadline = now + Math.max(0L, allowance(now, tasksBehindSince) - spent);
+            deadline = now + Math.max(0L, allowance(now, TASKS.since()) - spent);
         } else {
-            deadline = now + (taskOverruns >= CATCH_UP_FRAMES ? maxNanos : taskNanos);
+            deadline = now + (TASKS.overruns() >= CATCH_UP_FRAMES ? maxNanos : taskNanos);
         }
         return deadline == 0L ? 1L : deadline;
     }
 
     public static void tasksFinished(boolean overran) {
-        taskOverruns = overran ? taskOverruns + 1 : 0;
-        if (!governor) {
+        boolean shared = governor;
+        long now = shared ? System.nanoTime() : 0L;
+        TASKS.finish(overran, now);
+        if (!shared) {
             return;
         }
-        long now = System.nanoTime();
         spent += now - callStart;
-        if (!overran) {
-            tasksBehindSince = 0L;
-        } else {
+        if (overran) {
             cutFrames++;
-            if (tasksBehindSince == 0L) {
-                tasksBehindSince = now;
-            }
         }
     }
 
-    public static boolean lightCatchUp() {
+    public static boolean lightCatchUp(FrameQueueDebt light) {
         if (!governor) {
-            return lightOverruns >= CATCH_UP_FRAMES;
+            return light.overruns() >= CATCH_UP_FRAMES;
         }
-        return lightBehindSince != 0L && System.nanoTime() - lightBehindSince > behindMaxNanos;
+        return light.since() != 0L && System.nanoTime() - light.since() > behindMaxNanos;
     }
 
-    public static void lightFinished(boolean overran) {
-        lightOverruns = overran ? lightOverruns + 1 : 0;
-        if (!governor) {
-            return;
-        }
-        long now = System.nanoTime();
-        spent += now - callStart;
-        if (!overran) {
-            lightBehindSince = 0L;
-        } else if (lightBehindSince == 0L) {
-            lightBehindSince = now;
+    public static void lightFinished(FrameQueueDebt light, boolean overran) {
+        boolean shared = governor;
+        long now = shared ? System.nanoTime() : 0L;
+        light.finish(overran, now);
+        if (shared) {
+            spent += now - callStart;
         }
     }
 }

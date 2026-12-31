@@ -3,6 +3,7 @@ package com.misanthropy.collections_of_optimizations.mixin.chimes;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.misanthropy.collections_of_optimizations.core.ChimesPhantomScan;
+import com.misanthropy.collections_of_optimizations.core.EntityPresence;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -24,9 +25,11 @@ public abstract class MixinChimesWindBellTick {
             require = 0
     )
     private <T extends Entity> List<T> coo$phantomScan(Level level, Class<T> type, AABB box, Operation<List<T>> original) {
-        if (ChimesPhantomScan.skip(level, ((BlockEntity) (Object) this).getBlockPos())) {
+        if (EntityPresence.skip(level, type) || ChimesPhantomScan.skip(level, ((BlockEntity) (Object) this).getBlockPos())) {
             return Collections.emptyList();
         }
-        return original.call(level, type, box);
+        List<T> found = original.call(level, type, box);
+        EntityPresence.verify(level, type, found);
+        return found;
     }
 }

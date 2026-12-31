@@ -9,21 +9,23 @@ import net.minecraft.world.phys.AABB;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 
 import java.lang.ref.WeakReference;
-import java.util.HashMap;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
 
 public final class CameraShakeScanCache {
 
-    private static final Map<Class<?>, List<Entity>> CACHE = new Reference2ObjectOpenHashMap<>(16);
+    private static final Map<Class<?>, List<? extends Entity>> CACHE = new Reference2ObjectOpenHashMap<>(16);
 
     private static final Map<Class<?>, AABB> BOXES = new Reference2ObjectOpenHashMap<>(16);
 
-    private static final Map<String, List<? extends Entity>> KEYED = new HashMap<>(4);
+    private static final Map<String, Filtered> KEYED = new Reference2ObjectOpenHashMap<>(4);
 
     private static WeakReference<Level> scanned = new WeakReference<>(null);
 
@@ -35,12 +37,23 @@ public final class CameraShakeScanCache {
     public static void register() {
         if (FMLEnvironment.dist == Dist.CLIENT) {
             MinecraftForge.EVENT_BUS.addListener(CameraShakeScanCache::onLoggingOut);
+            MinecraftForge.EVENT_BUS.addListener(CameraShakeScanCache::onLevelUnload);
         }
     }
 
     private static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        clear();
+    }
+
+    private static void onLevelUnload(LevelEvent.Unload event) {
+        if (event.getLevel().isClientSide() && event.getLevel() == scanned.get()) {
+            clear();
+        }
+    }
+
+    private static void clear() {
         stamp = Integer.MIN_VALUE;
-        scanned = new WeakReference<>(null);
+        scanned.clear();
         CACHE.clear();
         BOXES.clear();
         KEYED.clear();
@@ -48,9 +61,12 @@ public final class CameraShakeScanCache {
 
     private static void refresh(Level level) {
         int now = ClientTickStamp.current();
-        if (stamp != now || scanned.get() != level) {
+        boolean changed = scanned.get() != level;
+        if (stamp != now || changed) {
             stamp = now;
-            scanned = new WeakReference<>(level);
+            if (changed) {
+                scanned = new WeakReference<>(level);
+            }
             CACHE.clear();
             BOXES.clear();
             KEYED.clear();
@@ -58,20 +74,31 @@ public final class CameraShakeScanCache {
     }
 
     public static List<Entity> get(Level level, Class<Entity> type, AABB box, Operation<List<Entity>> original) {
+        return get(level, type, box, original, false);
+    }
+
+    public static <T extends Entity> List<T> getForIteration(Level level, Class<T> type, AABB box, Operation<List<T>> original) {
+        return get(level, type, box, original, true);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T extends Entity> List<T> get(Level level, Class<T> type, AABB box, Operation<List<T>> original, boolean readOnly) {
         if (type == null || !Minecraft.getInstance().isSameThread()) {
             return original.call(level, type, box);
         }
         refresh(level);
-        List<Entity> cached = CACHE.get(type);
+        if (EntityPresence.skip(level, type)) {
+            return readOnly ? Collections.emptyList() : new ArrayList<>(0);
+        }
+        List<T> cached = (List<T>) CACHE.get(type);
         if (cached == null) {
             cached = original.call(level, type, box);
+            EntityPresence.verify(level, type, cached);
             CACHE.put(type, cached);
             BOXES.put(type, box);
             return cached;
         }
-        AABB first = BOXES.get(type);
-        if (Math.abs(first.getXsize() - box.getXsize()) > 0.01 || Math.abs(first.getYsize() - box.getYsize()) > 0.01
-                || Math.abs(first.getZsize() - box.getZsize()) > 0.01) {
+        if (!box.equals(BOXES.get(type))) {
             return original.call(level, type, box);
         }
         return cached;
@@ -84,11 +111,14 @@ public final class CameraShakeScanCache {
             return original.call(level, type, box, filter);
         }
         refresh(level);
-        List<T> cached = (List<T>) KEYED.get(key);
-        if (cached == null) {
-            cached = original.call(level, type, box, filter);
-            KEYED.put(key, cached);
+        Filtered cached = KEYED.get(key);
+        if (cached != null && cached.type == type && cached.filter == filter && cached.box.equals(box)) {
+            return (List<T>) cached.entities;
         }
-        return cached;
+        List<T> found = original.call(level, type, box, filter);
+        KEYED.put(key, new Filtered(type, box, filter, found));
+        return found;
     }
+
+    private record Filtered(Class<?> type, AABB box, Predicate<?> filter, List<? extends Entity> entities) {}
 }

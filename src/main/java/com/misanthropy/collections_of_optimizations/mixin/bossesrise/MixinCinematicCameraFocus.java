@@ -32,8 +32,7 @@ public abstract class MixinCinematicCameraFocus {
                                                  double fov, double partialTick, CallbackInfo ci) {
         if (CoOConfig.bossesriseNarrowCinematicScan
                 && world instanceof Level level
-                && level.isClientSide()
-                && BossEntityScan.matches(level).isEmpty()) {
+                && BossEntityScan.absent(level)) {
             ci.cancel();
         }
     }

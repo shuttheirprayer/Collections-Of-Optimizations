@@ -2,6 +2,7 @@ package com.misanthropy.collections_of_optimizations.mixin.geckolib;
 
 import com.misanthropy.collections_of_optimizations.CoOConfig;
 import com.misanthropy.collections_of_optimizations.core.GeckoFastCube;
+import com.misanthropy.collections_of_optimizations.core.GeckoFlatFace;
 import com.misanthropy.collections_of_optimizations.core.GeckoGlowMask;
 import com.misanthropy.collections_of_optimizations.core.GeckoScratch;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -47,7 +48,7 @@ public interface MixinGeoRenderer {
                 continue;
             }
             Vector3f normal = normalisedPoseState.transform(new Vector3f(quad.normal()));
-            RenderUtils.fixInvertedFlatCube(cube, normal);
+            GeckoFlatFace.faceCamera(cube, quad, poseState, normal);
             createVerticesOfQuad(quad, poseState, normal, buffer, packedLight, packedOverlay, red, green, blue, alpha);
         }
     }

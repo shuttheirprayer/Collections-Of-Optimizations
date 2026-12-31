@@ -1,6 +1,7 @@
 package com.misanthropy.collections_of_optimizations.core;
 
 import com.google.common.collect.Lists;
+import io.netty.buffer.ByteBufInputStream;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
@@ -25,6 +26,7 @@ public final class NbtFastLoad {
     public static boolean enabled = true;
     public static boolean removeByteBufTagLimit = true;
     public static boolean presizeCompounds = true;
+    public static boolean sharePacketKeys = true;
     public static int maxCompoundDepth = Integer.MAX_VALUE;
     public static int maxListDepth = Integer.MAX_VALUE;
     public static Function<Map<String, Tag>, CompoundTag> compoundFactory;
@@ -32,6 +34,7 @@ public final class NbtFastLoad {
 
     private static final Logger LOGGER = LogManager.getLogger("collections_of_optimizations");
     private static final int MAX_CACHED = 64;
+    private static final int MAX_RETAINED_SLOTS = 8192;
     private static final ThreadLocal<Scratch> SCRATCH = ThreadLocal.withInitial(Scratch::new);
 
     private NbtFastLoad() {
@@ -132,7 +135,11 @@ public final class NbtFastLoad {
             accounter.accountBytes(36L * added);
             return compoundFactory.apply(map);
         } finally {
-            Arrays.fill(scratch.pairs, base, scratch.top, null);
+            if (base == 0 && scratch.pairs.length > MAX_RETAINED_SLOTS) {
+                scratch.pairs = new Object[64];
+            } else {
+                Arrays.fill(scratch.pairs, base, scratch.top, null);
+            }
             scratch.top = base;
         }
     }
@@ -190,56 +197,79 @@ public final class NbtFastLoad {
     }
 
     private static String readKey(DataInput input, Scratch scratch) throws IOException {
-        if (!(input instanceof DataInputStream)) {
+        if (!(input instanceof DataInputStream) && (!sharePacketKeys || input.getClass() != ByteBufInputStream.class)) {
             return input.readUTF();
         }
+        return readUtf(input, scratch, true);
+    }
+
+    public static String readPacketString(ByteBufInputStream input) throws IOException {
+        return readUtf(input, SCRATCH.get(), false);
+    }
+
+    private static String readUtf(DataInput input, Scratch scratch, boolean key) throws IOException {
         int length = input.readUnsignedShort();
         byte[] bytes = scratch.bytes;
-        if (length > bytes.length) {
-            bytes = length <= 1024 ? (scratch.bytes = new byte[1024]) : new byte[length];
+        if (length + 2 > bytes.length) {
+            if (length <= 1024) {
+                bytes = scratch.bytes = new byte[1026];
+                scratch.utf = null;
+            } else {
+                bytes = new byte[length + 2];
+            }
         }
-        input.readFully(bytes, 0, length);
+        input.readFully(bytes, 2, length);
+        if (!key || length > MAX_CACHED) {
+            for (int i = 2; i < length + 2; i++) {
+                if (bytes[i] < 0) return scratch.decode(bytes, length);
+            }
+            return new String(bytes, 2, length, StandardCharsets.ISO_8859_1);
+        }
         int hash = 0;
-        for (int i = 0; i < length; i++) {
+        for (int i = 2; i < length + 2; i++) {
             byte b = bytes[i];
             if (b < 0) {
-                return decode(bytes, length);
+                return scratch.decode(bytes, length);
             }
             hash = 31 * hash + b;
-        }
-        if (length > MAX_CACHED) {
-            return new String(bytes, 0, length, StandardCharsets.ISO_8859_1);
         }
         String[] keys = scratch.keys;
         int slot = (hash ^ (hash >>> 16)) & (keys.length - 1);
         String cached = keys[slot];
         if (cached != null && cached.length() == length) {
             int i = 0;
-            while (i < length && cached.charAt(i) == bytes[i]) {
+            while (i < length && cached.charAt(i) == bytes[i + 2]) {
                 i++;
             }
             if (i == length) {
                 return cached;
             }
         }
-        String fresh = new String(bytes, 0, length, StandardCharsets.ISO_8859_1);
+        String fresh = new String(bytes, 2, length, StandardCharsets.ISO_8859_1);
         keys[slot] = fresh;
         return fresh;
     }
 
-    private static String decode(byte[] bytes, int length) throws IOException {
-        byte[] framed = new byte[length + 2];
-        framed[0] = (byte) (length >>> 8);
-        framed[1] = (byte) length;
-        System.arraycopy(bytes, 0, framed, 2, length);
-        return DataInputStream.readUTF(new DataInputStream(new ByteArrayInputStream(framed)));
-    }
-
     private static final class Scratch {
         final String[] keys = new String[1024];
-        byte[] bytes = new byte[256];
+        byte[] bytes = new byte[258];
+        DataInputStream utf;
         Object[] pairs = new Object[64];
         int top;
+
+        String decode(byte[] data, int length) throws IOException {
+            data[0] = (byte) (length >>> 8);
+            data[1] = (byte) length;
+            if (data != this.bytes) {
+                return new DataInputStream(new ByteArrayInputStream(data)).readUTF();
+            }
+            if (this.utf == null) {
+                this.utf = new DataInputStream(new ByteArrayInputStream(data));
+            } else {
+                this.utf.reset();
+            }
+            return this.utf.readUTF();
+        }
 
         void push(String key, Tag tag) {
             int at = this.top;

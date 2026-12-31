@@ -30,6 +30,6 @@ public abstract class MixinGoetyAwakenBossScan {
         if (!CoOConfig.goetyawakenScanOncePerTick) {
             return original.call(level, type, box);
         }
-        return CameraShakeScanCache.get(level, type, box, original);
+        return CameraShakeScanCache.getForIteration(level, type, box, original);
     }
 }

@@ -1,31 +1,32 @@
 package com.misanthropy.collections_of_optimizations.core;
 
-import java.util.IdentityHashMap;
+import java.lang.ref.WeakReference;
 import java.util.Map;
 
-public final class TranslucentRendererCache {
+final class TranslucentRendererCache {
 
-    private static final String MARKER = "cofh.lib.client.renderer.entity.ITranslucentRenderer";
+    private final Class<?> marker;
+    private WeakReference<Map<?, ?>> entities = new WeakReference<>(null);
+    private WeakReference<Map<?, ?>> players = new WeakReference<>(null);
+    private boolean empty;
 
-    private static final Map<Class<?>, Boolean> BY_ENTITY_CLASS = new IdentityHashMap<>();
-
-    private TranslucentRendererCache() {
+    TranslucentRendererCache(Class<?> marker) {
+        this.marker = marker;
     }
 
-    public static Boolean known(Class<?> entityClass) {
-        return BY_ENTITY_CLASS.get(entityClass);
+    boolean noneIn(Map<?, ?> renderers, Map<?, ?> skins) {
+        if (entities.get() != renderers || players.get() != skins) {
+            empty = !containsMarker(renderers) && !containsMarker(skins);
+            entities = new WeakReference<>(renderers);
+            players = new WeakReference<>(skins);
+        }
+        return empty;
     }
 
-    public static void record(Class<?> entityClass, Object renderer) {
-        BY_ENTITY_CLASS.put(entityClass, renderer != null && implementsMarker(renderer.getClass()));
-    }
-
-    private static boolean implementsMarker(Class<?> type) {
-        for (Class<?> current = type; current != null; current = current.getSuperclass()) {
-            for (Class<?> iface : current.getInterfaces()) {
-                if (MARKER.equals(iface.getName()) || implementsMarker(iface)) {
-                    return true;
-                }
+    private boolean containsMarker(Map<?, ?> renderers) {
+        for (Object renderer : renderers.values()) {
+            if (marker.isInstance(renderer)) {
+                return true;
             }
         }
         return false;

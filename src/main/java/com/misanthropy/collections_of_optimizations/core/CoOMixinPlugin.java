@@ -57,6 +57,9 @@ public class CoOMixinPlugin implements IMixinConfigPlugin {
                 Map.entry("goetydelight", "goetydelight"),
             Map.entry("regionsunexplored", "regions_unexplored"),
             Map.entry("endinglibrary", "ending_library"),
+            Map.entry("enderstorage", "enderstorage"),
+            Map.entry("aeinfinitybooster", "aeinfinitybooster"),
+            Map.entry("ae2insertexportcard", "ae2insertexportcard"),
             Map.entry("goetyrevelation", "goety_revelation"),
             Map.entry("revelationfix", "revelationfix"),
             Map.entry("geckolib", "geckolib"),
@@ -280,7 +283,8 @@ public class CoOMixinPlugin implements IMixinConfigPlugin {
             Map.entry("projectiledamage", "projectile_damage"),
             Map.entry("fallentraits", "fallen_traits"),
             Map.entry("timm", "timm"),
-            Map.entry("mgnflowers", "mgnflowers")
+            Map.entry("mgnflowers", "mgnflowers"),
+            Map.entry("yacl", "yet_another_config_lib_v3")
     );
 
     private static final Map<String, Integer> GROUP_MIN_MAJOR = Map.of(
@@ -290,6 +294,8 @@ public class CoOMixinPlugin implements IMixinConfigPlugin {
     );
 
     private static final Map<String, String> GROUP_EXACT_VERSION = Map.of(
+            "aeinfinitybooster", "1.20.1-1.0.0+51",
+            "ae2insertexportcard", "1.20.1-1.3.0",
             "radium", "0.12.4+git.26c9d8e,0.14.4+git.53d76d5,0.15.0+git.626588c",
             "cataclysm", "3.16,3.31",
             "lionfishapi", "2.8,3.0",
@@ -318,6 +324,9 @@ public class CoOMixinPlugin implements IMixinConfigPlugin {
             Map.entry("arselemental", "0.6.8.0"),
             Map.entry("goetydelight", "1.5.3"),
             Map.entry("endinglibrary", "2.2.1fix"),
+            Map.entry("enderstorage", "2.11.0.188"),
+            Map.entry("aeinfinitybooster", "1.20.1-1.0.0+51"),
+            Map.entry("ae2insertexportcard", "1.20.1-1.3.0"),
             Map.entry("goetyrevelation", "2.3.5"),
             Map.entry("geckolib", "4.8.4"),
             Map.entry("goetyawaken", "26.11.1"),
@@ -355,7 +364,7 @@ public class CoOMixinPlugin implements IMixinConfigPlugin {
             Map.entry("punchy", "3.2b"),
             Map.entry("embeddium", "0.3.32-beta.120-dirty+mc1.20.1"),
             Map.entry("flerovium", "1.2.19"),
-            Map.entry("alltheleaks", "1.1.6+1.20.1-forge"),
+            Map.entry("alltheleaks", "2.1.0+1.20.1-forge"),
             Map.entry("l2hostility", "2.5.19"),
             Map.entry("l2complements", "2.6.1"),
             Map.entry("integratedapi", "1.7.4+1.20.1-forge"),
@@ -517,16 +526,27 @@ public class CoOMixinPlugin implements IMixinConfigPlugin {
     );
 
     private static final Map<String, String[]> MIXIN_EXACT_VERSION = Map.ofEntries(
+            Map.entry("cofh.MixinCoreClientEvents", new String[]{"cofh_core", "11.0.2"}),
+            Map.entry("endinglibrary.MixinEndingLibraryModelPass", new String[]{"ending_library", "2.2.1fix"}),
+            Map.entry("goetyawaken.MixinGoetyAwakenTrailScan", new String[]{"goetyawaken", "26.11.1"}),
+            Map.entry("naturesaura.MixinHiddenAuraHud", new String[]{"naturesaura", "39.4"}),
+            Map.entry("naturesaura.MixinCovenantAuraIcons", new String[]{"naturesaura", "39.4"}),
+            Map.entry("somakespells.MixinAttributeBaseline", new String[]{"somakespells", "1.1.0"}),
+            Map.entry("somakespells.MixinSomakeBaselineCapture", new String[]{"somakespells", "1.1.0"}),
+            Map.entry("somakespells.MixinSomakeRuleMiss", new String[]{"somakespells", "1.1.0"}),
+            Map.entry("somakespells.MixinSomakeModifierUuid", new String[]{"somakespells", "1.1.0"}),
+            Map.entry("mahoutsukai.MixinScryingPacket", new String[]{"mahoutsukai", "1.20.1-v1.34.81"}),
+            Map.entry("aeinfinitybooster.MixinWirelessRange", new String[]{"ae2", "15.4.12"}),
+            Map.entry("ae2insertexportcard.MixinIdleTerminal", new String[]{"ae2", "15.4.12"}),
+            Map.entry("simplyswords.MixinSSOrphanScans", new String[]{"simplyswords", "1.70.2-1.20.1"}),
+            Map.entry("goety.MixinTrainingServants", new String[]{"goety", "2.5.60.2"}),
+            Map.entry("goetycataclysm.MixinFabricatorServants", new String[]{"goety_cataclysm", "1.20-1.9.3"}),
             Map.entry("ftbchunks.MixinMapRegionData", new String[]{"ftbchunks", "2001.3.8"}),
             Map.entry("create.MixinContraptionCollisionUnion", new String[]{"create", "6.0.8"}),
             Map.entry("species.MixinSpeciesRenderListener", new String[]{"species", "3.5"}),
             Map.entry("cbc.MixinCbcAutocannonSeat", new String[]{"createbigcannons", "5.11.4"}),
             Map.entry("goety.MixinGoetyGlowGate", new String[]{"goety", "2.5.60.2"}),
-            Map.entry("goetydelight.MixinEntityVisualEffects", new String[]{"goetydelight", "1.5.0fix4"}),
-            Map.entry("goetydelight.MixinEntityVisualEffectRenderDispatcher", new String[]{"goetydelight", "1.5.0fix4"}),
-            Map.entry("goetydelight.MixinScreenSpaceDepthEffectPostProcessor", new String[]{"goetydelight", "1.5.0fix4"}),
             Map.entry("goetydelight.MixinDisplaySkinBytes", new String[]{"goetydelight", "1.5.3"}),
-            Map.entry("cataclysm.MixinCataclysmMonstrosityBlockBreaking", new String[]{"cataclysm", "3.16"}),
             Map.entry("geckolib.MixinAnimationControllerKeyframes", new String[]{"geckolib", "4.8.4", "4.8.5", "4.8.6"}),
             Map.entry("geckolib.MixinBakedAnimationsAdapterShare", new String[]{"geckolib", "4.8.4", "4.8.5", "4.8.6"}),
             Map.entry("quark.MixinItemStackCapturedAttributes", new String[]{"quark", "4.0-462"}),
@@ -562,6 +582,8 @@ public class CoOMixinPlugin implements IMixinConfigPlugin {
 
             Map.entry("vanilla.MixinItemEntityRenderer", new String[]{"flerovium"}),
 
+            Map.entry("vanilla.MixinStateHolderEmptyNeighbours", new String[]{"ferritecore"}),
+
             Map.entry("geckolib.MixinAnimationProcessorPoseHold", new String[]{"geckolib_animation_optimizer"}),
 
             Map.entry("vanilla.MixinChunkMapEntityTracker", new String[]{"vmp", "hariplayer"}),
@@ -596,6 +618,9 @@ public class CoOMixinPlugin implements IMixinConfigPlugin {
     );
 
     private static final Map<String, String[]> MIXIN_REQUIRES = Map.ofEntries(
+            Map.entry("somakespells.MixinAttributeBaseline", new String[]{"curios"}),
+            Map.entry("somakespells.MixinSomakeBaselineCapture", new String[]{"curios"}),
+            Map.entry("somakespells.MixinSomakeRuleMiss", new String[]{"curios", "irons_spellbooks"}),
             Map.entry("elysiumapi.MixinMultiNoiseBiomeSourceTerrablender", new String[]{"terrablender"}),
 
             Map.entry("goetyrevelation.MixinATAHelper", new String[]{"curios"}),
@@ -607,6 +632,7 @@ public class CoOMixinPlugin implements IMixinConfigPlugin {
             Map.entry("morerelics.MixinMoreRelicsUtil", new String[]{"curios", "relics"}),
 
             Map.entry("modernfix.MixinJEIRuntimeCapturer", new String[]{"jei"}),
+            Map.entry("modernfix.MixinJEIBackedSearchTreeEarly", new String[]{"jei"}),
 
             Map.entry("w2w2.MixinXaeronCompatibility", new String[]{"xaerominimap"}),
 
@@ -660,6 +686,7 @@ public class CoOMixinPlugin implements IMixinConfigPlugin {
     );
 
     private static final Map<String, String[]> MIXIN_ANY_OF = Map.of(
+            "vanilla.MixinBlockEntitySupport", new String[]{"netherexp", "species"},
             "elysiumapi.MixinClimateSampler", new String[]{"elysium_api", "alexscaves"},
             "vanilla.MixinParticleEngineTextBatch", new String[]{"dummmmmmy", "blessfulled"}
     );
@@ -882,6 +909,22 @@ public class CoOMixinPlugin implements IMixinConfigPlugin {
         if (remainder.equals("vanilla.MixinClimateRTreeFlatSearch") && modHasResource("fastchunkgen", "com/misanthropy/fastchunkgen/opts/worldgen/vanilla/mixin/climate/MixinRTree.class")) {
             return false;
         }
+        if (remainder.equals("vanilla.MixinResourceLocationStringCache")
+                && modHasResource("fastchunkgen", "com/misanthropy/fastchunkgen/opts/allocs/mixin/MixinIdentifier.class")) {
+            return false;
+        }
+        if (remainder.equals("vanilla.MixinBlockEntitySupport")
+                && (isModPresent("netherexp") && !"2.3.5".equals(modVersion("netherexp"))
+                || isModPresent("species") && !"3.5".equals(modVersion("species")))) {
+            return false;
+        }
+        if (remainder.equals("somakespells.MixinSomakeRuleMiss") && !"1.20.1-3.16.4".equals(modVersion("irons_spellbooks"))) {
+            return false;
+        }
+        if ((remainder.equals("naturesaura.MixinHiddenAuraHud") || remainder.equals("naturesaura.MixinCovenantAuraIcons"))
+                && !"2.2.6-hotfix".equals(modVersion("covenant_of_the_seven"))) {
+            return false;
+        }
         String[] mixinConflicts = MIXIN_CONFLICTS.get(remainder);
         if (mixinConflicts != null) {
             for (String conflict : mixinConflicts) {
@@ -969,6 +1012,10 @@ public class CoOMixinPlugin implements IMixinConfigPlugin {
     public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
         if (ELYSIUM_SOUND_CACHE_MIXIN.equals(mixinClassName)) {
             rewireElysiumSoundHandler(targetClass);
+        }
+        if ((MIXIN_PACKAGE + "quark.MixinItemStackCapturedAttributes").equals(mixinClassName)
+                && QuarkMapInit.defer(targetClass) == 0) {
+            LOGGER.info("Collections of Optimizations: leaving Quark's tooltip map initialization unchanged");
         }
         if (mixinClassName.endsWith("HugeMethods") && !"false".equals(System.getProperty("coo.splitHugeMethods"))) {
             HugeMethodSplitter.split(targetClass);

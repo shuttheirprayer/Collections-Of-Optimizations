@@ -16,10 +16,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.ConcurrentHashMap;
 
 public final class WarmClasses {
 
@@ -39,9 +40,7 @@ public final class WarmClasses {
     private static int[] read = new int[0];
     private static int[] inWorld;
     private static int[] afterPreload;
-    private static final ConcurrentLinkedQueue<String> SEEN = new ConcurrentLinkedQueue<>();
-    private static final Set<String> HOT = java.util.concurrent.ConcurrentHashMap.newKeySet();
-    private static final Set<String> GONE = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private static Set<String> gone = Set.of();
     private static List<String> known = List.of();
     private static Set<String> knownHot = Set.of();
 
@@ -63,7 +62,7 @@ public final class WarmClasses {
             return;
         }
         if (started) {
-            if (event.getNewScreen() instanceof TitleScreen) {
+            if (recording && event.getNewScreen() instanceof TitleScreen) {
                 save();
             }
             return;
@@ -71,42 +70,42 @@ public final class WarmClasses {
         started = true;
         try {
             Path path = file();
-            List<String> lines = Files.exists(path) ? Files.readAllLines(path, StandardCharsets.UTF_8) : List.of();
-            List<String> names = new ArrayList<>(lines.size());
-            Set<String> hot = new java.util.HashSet<>();
-            for (String line : lines) {
-                String name = line.trim();
-                boolean isHot = name.startsWith("!");
-                if (isHot) {
-                    name = name.substring(1);
-                }
-                if (!loadable(name)) {
-                    continue;
-                }
-                names.add(name);
-                if (isHot) {
-                    hot.add(name);
+            List<String> names = new ArrayList<>();
+            Set<String> hot = new HashSet<>();
+            if (Files.exists(path)) {
+                try (var reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
+                    String line;
+                    while ((line = reader.readLine()) != null) {
+                        String name = line.trim();
+                        boolean isHot = name.startsWith("!");
+                        if (isHot) name = name.substring(1);
+                        if (!loadable(name)) continue;
+                        names.add(name);
+                        if (isHot) hot.add(name);
+                    }
                 }
             }
             known = names;
             knownHot = hot;
         } catch (Throwable t) {
             known = List.of();
-            knownHot = Set.of();
+            knownHot = new HashSet<>();
         }
         startRecording();
-        if (known.isEmpty()) {
-            return;
+        if (!known.isEmpty()) {
+            List<String> names = hotFirst(known, knownHot);
+            ClassLoader loader = Minecraft.class.getClassLoader();
+            Set<String> missing = ConcurrentHashMap.newKeySet();
+            gone = missing;
+            Thread thread = new Thread(() -> preload(names, loader, missing), THREAD_NAME);
+            thread.setDaemon(true);
+            thread.setPriority(Thread.MIN_PRIORITY);
+            thread.start();
         }
-        List<String> names = hotFirst(known, knownHot);
-        ClassLoader loader = Minecraft.class.getClassLoader();
-        Thread thread = new Thread(() -> preload(names, loader), THREAD_NAME);
-        thread.setDaemon(true);
-        thread.setPriority(Thread.MIN_PRIORITY);
-        thread.start();
+        if (!recording) releaseRecording();
     }
 
-    private static void preload(List<String> names, ClassLoader loader) {
+    private static void preload(List<String> names, ClassLoader loader, Set<String> missing) {
         long begin = System.nanoTime();
         int loaded = 0;
         for (String name : names) {
@@ -117,7 +116,7 @@ public final class WarmClasses {
                 Class.forName(name, false, loader);
                 loaded++;
             } catch (ClassNotFoundException | NoClassDefFoundError gone) {
-                GONE.add(name);
+                missing.add(name);
             } catch (Throwable ignored) {
             }
         }
@@ -126,7 +125,7 @@ public final class WarmClasses {
     }
 
     private static void onClientTick(TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || !started) {
+        if (event.phase != TickEvent.Phase.END || !started || !recording && stopPreload) {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
@@ -143,15 +142,33 @@ public final class WarmClasses {
             inWorld = sizes();
         }
         if (recording && System.nanoTime() - recordStart > RECORD_NANOS) {
-            save();
-            recording = false;
+            finishRecording();
         }
     }
 
     private static void onShutdown(GameShuttingDownEvent event) {
         stopPreload = true;
-        save();
+        finishRecording();
+    }
+
+    private static synchronized void finishRecording() {
+        if (!recording) return;
+        try {
+            save();
+        } finally {
+            releaseRecording();
+        }
+    }
+
+    private static void releaseRecording() {
         recording = false;
+        known = List.of();
+        knownHot = Set.of();
+        gone = Set.of();
+        loaded = null;
+        loaders = new ClassLoader[0];
+        read = new int[0];
+        inWorld = afterPreload = null;
     }
 
     private static void startRecording() {
@@ -202,11 +219,8 @@ public final class WarmClasses {
         return out;
     }
 
-    private static void collect() {
-        if (!recording) {
-            return;
-        }
-        Set<String> preloaded = new java.util.HashSet<>(known);
+    private static Set<String> collect(List<String> seen) {
+        Set<String> preloaded = null;
         for (int i = 0; i < loaders.length; i++) {
             Object[] fresh;
             try {
@@ -227,46 +241,46 @@ public final class WarmClasses {
                 if (!loadable(name)) {
                     continue;
                 }
-                SEEN.add(name);
+                seen.add(name);
                 int index = read[i] + k;
-                if (index >= anyFrom || index >= newFrom && !preloaded.contains(name)) {
-                    HOT.add(name);
+                if (index >= anyFrom) {
+                    knownHot.add(name);
+                } else if (index >= newFrom) {
+                    if (preloaded == null) preloaded = new LinkedHashSet<>(known);
+                    if (!preloaded.contains(name)) knownHot.add(name);
                 }
             }
             read[i] += fresh.length;
         }
+        return preloaded;
     }
 
     private static synchronized void save() {
-        collect();
-        if (SEEN.isEmpty()) {
-            return;
-        }
-        Set<String> merged = new LinkedHashSet<>(known);
-        merged.removeAll(GONE);
-        String name;
-        while ((name = SEEN.poll()) != null) {
-            merged.add(name);
-        }
-        Set<String> hot = new java.util.HashSet<>(knownHot);
-        hot.addAll(HOT);
-        hot.removeAll(GONE);
-        List<String> ordered = hotFirst(new ArrayList<>(merged), hot);
+        if (!recording) return;
+        List<String> seen = new ArrayList<>();
+        Set<String> merged = collect(seen);
+        if (seen.isEmpty()) return;
+        if (merged == null) merged = new LinkedHashSet<>(known);
+        merged.removeAll(gone);
+        merged.addAll(seen);
+        knownHot.removeAll(gone);
+        List<String> ordered = hotFirst(new ArrayList<>(merged), knownHot);
         if (ordered.size() > MAX_CLASSES) {
             ordered = new ArrayList<>(ordered.subList(0, MAX_CLASSES));
-        }
-        List<String> out = new ArrayList<>(ordered.size());
-        for (String n : ordered) {
-            out.add(hot.contains(n) ? "!" + n : n);
         }
         try {
             Path path = file();
             Files.createDirectories(path.getParent());
             Path temp = path.resolveSibling("warm-classes.txt.tmp");
-            Files.write(temp, out, StandardCharsets.UTF_8);
+            try (var writer = Files.newBufferedWriter(temp, StandardCharsets.UTF_8)) {
+                for (String name : ordered) {
+                    if (knownHot.contains(name)) writer.write('!');
+                    writer.write(name);
+                    writer.newLine();
+                }
+            }
             Files.move(temp, path, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
             known = ordered;
-            knownHot = hot;
         } catch (Throwable t) {
             LOGGER.warn("Could not save the class warmup list", t);
         }

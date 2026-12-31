@@ -21,7 +21,7 @@ public final class BeardifierReach {
     private static final int BEARD_REACH = 11;
     private static final int KERNEL_LOW = -12;
     private static final int KERNEL_HIGH = 11;
-    private static final int COLUMNS = 256;
+    private static final int AXIS_SIZE = 16;
 
     private final Object[] pieces;
     private final Object[] junctions;
@@ -35,16 +35,18 @@ public final class BeardifierReach {
     private final int[] junctionY;
     private final int[] junctionZ;
 
-    private final long[] columnKeys = new long[COLUMNS];
-    private final int[][] columnPieces = new int[COLUMNS][];
-    private final int[][] columnJunctions = new int[COLUMNS][];
+    private final long[] coordinates = new long[3 * AXIS_SIZE];
+    private final long[] masks;
+    private final int pieceWords;
+    private final int stride;
 
     private final View pieceView = new View();
     private final View junctionView = new View();
 
-    private int lastX = Integer.MIN_VALUE;
-    private int lastY = Integer.MIN_VALUE;
-    private int lastZ = Integer.MIN_VALUE;
+    private boolean selected;
+    private int lastX;
+    private int lastY;
+    private int lastZ;
 
     private BeardifierReach(Object[] pieces, Object[] junctions) {
         this.pieces = pieces;
@@ -58,7 +60,10 @@ public final class BeardifierReach {
         this.junctionX = new int[junctions.length];
         this.junctionY = new int[junctions.length];
         this.junctionZ = new int[junctions.length];
-        Arrays.fill(this.columnKeys, Long.MIN_VALUE);
+        this.pieceWords = (pieces.length + 63) >>> 6;
+        this.stride = this.pieceWords + ((junctions.length + 63) >>> 6);
+        this.masks = new long[this.coordinates.length * this.stride];
+        Arrays.fill(this.coordinates, Long.MIN_VALUE);
     }
 
     public static BeardifierReach plan(Object beardifier, ObjectListIterator<?> pieceIterator, ObjectListIterator<?> junctionIterator) {
@@ -152,56 +157,54 @@ public final class BeardifierReach {
     }
 
     private void select(int x, int y, int z) {
-        if (x == this.lastX && y == this.lastY && z == this.lastZ) {
+        if (this.selected && x == this.lastX && y == this.lastY && z == this.lastZ) {
             return;
         }
+        int mx = this.axis(0, x, this.pieceMinX, this.pieceMaxX, this.junctionX);
+        int my = this.axis(AXIS_SIZE, y, this.pieceMinY, this.pieceMaxY, this.junctionY);
+        int mz = this.axis(2 * AXIS_SIZE, z, this.pieceMinZ, this.pieceMaxZ, this.junctionZ);
+        this.pieceView.reset(this.pieces);
+        this.junctionView.reset(this.junctions);
+        this.collect(this.pieceView, mx, my, mz, 0, this.pieceWords);
+        this.collect(this.junctionView, mx, my, mz, this.pieceWords, this.stride);
         this.lastX = x;
         this.lastY = y;
         this.lastZ = z;
-        int column = (x & 15) | (z & 15) << 4;
-        long key = (long) x << 32 | (z & 0xFFFFFFFFL);
-        if (this.columnKeys[column] != key) {
-            this.buildColumn(column, key, x, z);
-        }
-        View view = this.pieceView;
-        view.reset(this.pieces);
-        for (int piece : this.columnPieces[column]) {
-            if (y >= this.pieceMinY[piece] && y <= this.pieceMaxY[piece]) {
-                view.add(piece);
-            }
-        }
-        view = this.junctionView;
-        view.reset(this.junctions);
-        for (int junction : this.columnJunctions[column]) {
-            int dy = y - this.junctionY[junction];
-            if (dy >= KERNEL_LOW && dy <= KERNEL_HIGH) {
-                view.add(junction);
-            }
-        }
+        this.selected = true;
     }
 
-    private void buildColumn(int column, long key, int x, int z) {
-        int[] near = new int[this.pieces.length];
-        int count = 0;
-        for (int i = 0; i < this.pieces.length; i++) {
-            if (this.pieceMinY[i] <= this.pieceMaxY[i]
-                    && x >= this.pieceMinX[i] && x <= this.pieceMaxX[i]
-                    && z >= this.pieceMinZ[i] && z <= this.pieceMaxZ[i]) {
-                near[count++] = i;
+    private int axis(int base, int coordinate, int[] min, int[] max, int[] junctions) {
+        int slot = base + (coordinate & (AXIS_SIZE - 1));
+        int start = slot * this.stride;
+        if (this.coordinates[slot] == coordinate) {
+            return start;
+        }
+        long[] masks = this.masks;
+        Arrays.fill(masks, start, start + this.stride, 0L);
+        for (int i = 0; i < min.length; i++) {
+            if (coordinate >= min[i] && coordinate <= max[i]) {
+                masks[start + (i >>> 6)] |= 1L << i;
             }
         }
-        this.columnPieces[column] = Arrays.copyOf(near, count);
-        near = new int[this.junctions.length];
-        count = 0;
-        for (int i = 0; i < this.junctions.length; i++) {
-            int dx = x - this.junctionX[i];
-            int dz = z - this.junctionZ[i];
-            if (dx >= KERNEL_LOW && dx <= KERNEL_HIGH && dz >= KERNEL_LOW && dz <= KERNEL_HIGH) {
-                near[count++] = i;
+        for (int i = 0; i < junctions.length; i++) {
+            int delta = coordinate - junctions[i];
+            if (delta >= KERNEL_LOW && delta <= KERNEL_HIGH) {
+                masks[start + this.pieceWords + (i >>> 6)] |= 1L << i;
             }
         }
-        this.columnJunctions[column] = Arrays.copyOf(near, count);
-        this.columnKeys[column] = key;
+        this.coordinates[slot] = coordinate;
+        return start;
+    }
+
+    private void collect(View view, int x, int y, int z, int from, int to) {
+        long[] masks = this.masks;
+        for (int i = from; i < to; i++) {
+            long bits = masks[x + i] & masks[y + i] & masks[z + i];
+            while (bits != 0) {
+                view.add(((i - from) << 6) + Long.numberOfTrailingZeros(bits));
+                bits &= bits - 1;
+            }
+        }
     }
 
     private static final class View implements ObjectListIterator<Object> {

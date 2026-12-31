@@ -13,6 +13,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+import java.util.function.Function;
 
 final class MixinFitCheck {
 
@@ -30,12 +31,36 @@ final class MixinFitCheck {
     private static final Type OPERATION = Type.getObjectType("com/llamalad7/mixinextras/injector/wrapoperation/Operation");
     private static final Set<String> OBJECT_METHODS = Set.of("equals", "hashCode", "toString", "getClass", "notify", "notifyAll", "wait", "clone", "finalize");
     private static final String[] ACCESSOR_PREFIXES = {"get", "set", "is", "call", "invoke", "new", "create"};
-    private static final ClassNode MISSING = new ClassNode();
+    private static final Header MISSING = new Header(null, null, List.of(), new Member[0], new Member[0]);
 
-    private final Map<String, ClassNode> classes = new HashMap<>();
+    private final Map<String, Header> classes = new HashMap<>();
     private final Map<String, Map<String, String>> refmap = new HashMap<>();
+    private final Function<String, ClassNode> provider;
+
+    private record Member(String name, String desc, int access) {}
+
+    private record Header(String name, String superName, List<String> interfaces, Member[] fields, Member[] methods) {
+        static Header of(ClassNode node) {
+            Member[] fields = new Member[node.fields.size()];
+            Member[] methods = new Member[node.methods.size()];
+            for (int i = 0; i < fields.length; i++) {
+                FieldNode field = node.fields.get(i);
+                fields[i] = new Member(field.name, field.desc, field.access);
+            }
+            for (int i = 0; i < methods.length; i++) {
+                MethodNode method = node.methods.get(i);
+                methods[i] = new Member(method.name, method.desc, method.access);
+            }
+            return new Header(node.name, node.superName, List.copyOf(node.interfaces), fields, methods);
+        }
+    }
 
     MixinFitCheck(String refmapResource) {
+        this(refmapResource, MixinFitCheck::load);
+    }
+
+    MixinFitCheck(String refmapResource, Function<String, ClassNode> provider) {
+        this.provider = provider;
         try (InputStream in = MixinFitCheck.class.getClassLoader().getResourceAsStream(refmapResource)) {
             if (in == null) {
                 return;
@@ -56,8 +81,8 @@ final class MixinFitCheck {
     }
 
     String mismatch(String mixinClassName) {
-        ClassNode mixin = read(mixinClassName.replace('.', '/'));
-        if (mixin == MISSING) {
+        ClassNode mixin = provider.apply(mixinClassName.replace('.', '/'));
+        if (mixin == null) {
             return null;
         }
         AnnotationNode mixinAnnotation = annotation(mixin.visibleAnnotations, mixin.invisibleAnnotations, MIXIN);
@@ -73,17 +98,22 @@ final class MixinFitCheck {
             targets.add(((String) name).replace('.', '/'));
         }
         Map<String, String> mappings = refmap.getOrDefault(mixin.name, Map.of());
+        String checkedPrefix = null;
         for (String targetName : targets) {
             if (isGameClass(targetName)) {
                 continue;
             }
-            ClassNode target = read(targetName);
+            Header target = read(targetName);
             if (target == MISSING) {
                 continue;
             }
             String problem = checkMembers(mixin, target, mappings, defaultRemap);
             if (problem == null) {
-                problem = checkReferences(mixin, modPrefix(targetName));
+                String prefix = modPrefix(targetName);
+                if (prefix != null && !prefix.equals(checkedPrefix)) {
+                    problem = checkReferences(mixin, prefix);
+                    checkedPrefix = prefix;
+                }
             }
             if (problem != null) {
                 return problem;
@@ -92,7 +122,7 @@ final class MixinFitCheck {
         return null;
     }
 
-    private String checkMembers(ClassNode mixin, ClassNode target, Map<String, String> mappings, boolean defaultRemap) {
+    private String checkMembers(ClassNode mixin, Header target, Map<String, String> mappings, boolean defaultRemap) {
         for (FieldNode field : mixin.fields) {
             AnnotationNode shadow = annotation(field.visibleAnnotations, field.invisibleAnnotations, SHADOW);
             if (shadow != null && !hasField(target, shadowNames(shadow, field.name), field.desc)) {
@@ -123,6 +153,11 @@ final class MixinFitCheck {
                 }
                 boolean remap = remap(injector, defaultRemap);
                 Object require = value(injector, "require");
+                boolean required = require instanceof Integer count && count > 0;
+                boolean checkSignature = INJECT.equals(injector.desc) || WRAP_METHOD.equals(injector.desc) || MODIFY_RETURN_VALUE.equals(injector.desc);
+                if (!required && !checkSignature) {
+                    continue;
+                }
                 boolean found = false;
                 for (Object selector : list(selectors)) {
                     String resolved = mapped((String) selector, mappings, remap);
@@ -130,8 +165,15 @@ final class MixinFitCheck {
                         found = true;
                         continue;
                     }
-                    List<MethodNode> candidates = targetMethods(target, resolved);
-                    for (MethodNode candidate : candidates) {
+                    List<Member> candidates = targetMethods(target, resolved);
+                    if (!checkSignature) {
+                        if (!candidates.isEmpty()) {
+                            found = true;
+                            break;
+                        }
+                        continue;
+                    }
+                    for (Member candidate : candidates) {
                         String problem = checkHandler(injector.desc, method, candidate);
                         if (problem != null) {
                             return problem + " (" + method.name + " on " + target.name + "." + candidate.name + candidate.desc + ")";
@@ -139,7 +181,7 @@ final class MixinFitCheck {
                     }
                     found |= !candidates.isEmpty();
                 }
-                if (!found && require instanceof Integer && (Integer) require > 0) {
+                if (!found && required) {
                     return "required target of " + method.name + " is gone from " + target.name;
                 }
             }
@@ -147,7 +189,7 @@ final class MixinFitCheck {
         return null;
     }
 
-    private static List<MethodNode> targetMethods(ClassNode target, String selector) {
+    private static List<Member> targetMethods(Header target, String selector) {
         int ownerEnd = selector.indexOf(';');
         int descStart = selector.indexOf('(');
         if (selector.startsWith("L") && ownerEnd > 0 && (descStart < 0 || ownerEnd < descStart)) {
@@ -156,8 +198,8 @@ final class MixinFitCheck {
         }
         String name = descStart < 0 ? selector : selector.substring(0, descStart);
         String desc = descStart < 0 ? null : selector.substring(descStart);
-        List<MethodNode> matches = new ArrayList<>();
-        for (MethodNode candidate : target.methods) {
+        List<Member> matches = new ArrayList<>();
+        for (Member candidate : target.methods) {
             if (candidate.name.equals(name) && (desc == null || candidate.desc.equals(desc))) {
                 matches.add(candidate);
             }
@@ -165,7 +207,7 @@ final class MixinFitCheck {
         return matches;
     }
 
-    private static String checkHandler(String kind, MethodNode handler, MethodNode target) {
+    private static String checkHandler(String kind, MethodNode handler, Member target) {
         boolean handlerStatic = (handler.access & Opcodes.ACC_STATIC) != 0;
         boolean targetStatic = (target.access & Opcodes.ACC_STATIC) != 0;
         Type[] handlerArgs = Type.getArgumentTypes(handler.desc);
@@ -221,9 +263,6 @@ final class MixinFitCheck {
     }
 
     private String checkReferences(ClassNode mixin, String prefix) {
-        if (prefix == null) {
-            return null;
-        }
         for (MethodNode method : mixin.methods) {
             for (AbstractInsnNode insn : method.instructions) {
                 String problem = null;
@@ -267,7 +306,7 @@ final class MixinFitCheck {
         if (read(owner) == MISSING) {
             return "class " + owner + " no longer exists";
         }
-        return memberReachable(owner, prefix, name, desc, true, new HashSet<>()) ? null : "method " + owner + "." + name + desc + " no longer exists";
+        return memberReachable(owner, prefix, name, desc, true, null) ? null : "method " + owner + "." + name + desc + " no longer exists";
     }
 
     private String checkFieldReference(String prefix, String owner, String name, String desc) {
@@ -277,11 +316,11 @@ final class MixinFitCheck {
         if (read(owner) == MISSING) {
             return "class " + owner + " no longer exists";
         }
-        return memberReachable(owner, prefix, name, desc, false, new HashSet<>()) ? null : "field " + owner + "." + name + " no longer exists";
+        return memberReachable(owner, prefix, name, desc, false, null) ? null : "field " + owner + "." + name + " no longer exists";
     }
 
     private boolean memberReachable(String owner, String prefix, String name, String desc, boolean method, Set<String> visited) {
-        if (owner == null || !visited.add(owner)) {
+        if (owner == null || visited != null && !visited.add(owner)) {
             return false;
         }
         if (owner.equals("java/lang/Object")) {
@@ -290,12 +329,18 @@ final class MixinFitCheck {
         if (!owner.startsWith(prefix)) {
             return true;
         }
-        ClassNode node = read(owner);
+        Header node = read(owner);
         if (node == MISSING) {
             return true;
         }
-        if (method ? hasMethod(node, List.of(name), desc) : hasField(node, List.of(name), desc)) {
-            return true;
+        for (Member member : method ? node.methods : node.fields) {
+            if (name.equals(member.name) && (desc == null || desc.equals(member.desc))) {
+                return true;
+            }
+        }
+        if (visited == null) {
+            visited = new HashSet<>();
+            visited.add(owner);
         }
         if (memberReachable(node.superName, prefix, name, desc, method, visited)) {
             return true;
@@ -308,22 +353,23 @@ final class MixinFitCheck {
         return false;
     }
 
-    private synchronized ClassNode read(String internalName) {
-        ClassNode cached = classes.get(internalName);
+    private synchronized Header read(String internalName) {
+        Header cached = classes.get(internalName);
         if (cached != null) {
             return cached;
         }
-        ClassNode node;
+        ClassNode node = provider.apply(internalName);
+        Header header = node == null ? MISSING : Header.of(node);
+        classes.put(internalName, header);
+        return header;
+    }
+
+    private static ClassNode load(String internalName) {
         try {
-            node = MixinService.getService().getBytecodeProvider().getClassNode(internalName);
+            return MixinService.getService().getBytecodeProvider().getClassNode(internalName);
         } catch (Throwable throwable) {
-            node = null;
+            return null;
         }
-        if (node == null) {
-            node = MISSING;
-        }
-        classes.put(internalName, node);
-        return node;
     }
 
     private static boolean isGameClass(String internalName) {
@@ -339,8 +385,8 @@ final class MixinFitCheck {
         return String.join("/", Arrays.copyOf(parts, depth)) + "/";
     }
 
-    private static boolean hasField(ClassNode node, List<String> names, String desc) {
-        for (FieldNode field : node.fields) {
+    private static boolean hasField(Header node, List<String> names, String desc) {
+        for (Member field : node.fields) {
             if (names.contains(field.name) && (desc == null || desc.equals(field.desc))) {
                 return true;
             }
@@ -348,8 +394,8 @@ final class MixinFitCheck {
         return false;
     }
 
-    private static boolean hasMethod(ClassNode node, List<String> names, String desc) {
-        for (MethodNode method : node.methods) {
+    private static boolean hasMethod(Header node, List<String> names, String desc) {
+        for (Member method : node.methods) {
             if (names.contains(method.name) && (desc == null || desc.equals(method.desc))) {
                 return true;
             }
@@ -430,22 +476,25 @@ final class MixinFitCheck {
     }
 
     private static List<AnnotationNode> annotations(MethodNode method) {
-        List<AnnotationNode> all = new ArrayList<>();
-        if (method.visibleAnnotations != null) {
-            all.addAll(method.visibleAnnotations);
+        if (method.visibleAnnotations == null) {
+            return method.invisibleAnnotations == null ? List.of() : method.invisibleAnnotations;
         }
-        if (method.invisibleAnnotations != null) {
-            all.addAll(method.invisibleAnnotations);
+        if (method.invisibleAnnotations == null) {
+            return method.visibleAnnotations;
         }
+        List<AnnotationNode> all = new ArrayList<>(method.visibleAnnotations);
+        all.addAll(method.invisibleAnnotations);
         return all;
     }
 
     private static AnnotationNode annotation(List<AnnotationNode> visible, List<AnnotationNode> invisible, String desc) {
-        for (List<AnnotationNode> list : Arrays.asList(visible, invisible)) {
+        for (int side = 0; side < 2; side++) {
+            List<AnnotationNode> list = side == 0 ? visible : invisible;
             if (list == null) {
                 continue;
             }
-            for (AnnotationNode annotation : list) {
+            for (int i = 0; i < list.size(); i++) {
+                AnnotationNode annotation = list.get(i);
                 if (desc.equals(annotation.desc)) {
                     return annotation;
                 }

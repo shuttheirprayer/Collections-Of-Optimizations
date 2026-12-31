@@ -1,5 +1,7 @@
 package com.misanthropy.collections_of_optimizations.mixin.fallentraits;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.misanthropy.collections_of_optimizations.CoOConfig;
 import com.misanthropy.collections_of_optimizations.core.FtDevourerIndex;
 import com.misanthropy.collections_of_optimizations.core.FtEntityState;
@@ -27,17 +29,17 @@ public abstract class MixinFTEvents {
         }
     }
 
-    @Inject(method = "onCloneTick", at = @At("HEAD"), cancellable = true, require = 0)
-    private static void coo$skipUnsetPersistentDataTick(LivingEvent.LivingTickEvent event, CallbackInfo ci) {
-        if (CoOConfig.fallentraitsSkipUnsetPersistentData && coo$lacks(event.getEntity(), "fallen_traits_is_clone")) {
-            ci.cancel();
+    @WrapMethod(method = "onCloneTick", require = 0)
+    private static void coo$skipUnsetPersistentDataTick(LivingEvent.LivingTickEvent event, Operation<Void> original) {
+        if (!CoOConfig.fallentraitsSkipUnsetPersistentData || !coo$lacks(event.getEntity(), "fallen_traits_is_clone")) {
+            original.call(event);
         }
     }
 
-    @Inject(method = "onLivingTick", at = @At("HEAD"), cancellable = true, require = 0)
-    private static void coo$skipUnsetWrathTick(LivingEvent.LivingTickEvent event, CallbackInfo ci) {
-        if (CoOConfig.fallentraitsSkipUnsetPersistentData && coo$lacks(event.getEntity(), "ft.wrath_disabled_traits")) {
-            ci.cancel();
+    @WrapMethod(method = "onLivingTick", require = 0)
+    private static void coo$skipUnsetWrathTick(LivingEvent.LivingTickEvent event, Operation<Void> original) {
+        if (!CoOConfig.fallentraitsSkipUnsetPersistentData || !coo$lacks(event.getEntity(), "ft.wrath_disabled_traits")) {
+            original.call(event);
         }
     }
 

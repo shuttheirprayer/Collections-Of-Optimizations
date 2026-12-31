@@ -5,13 +5,20 @@ import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.EndTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.RegistryOps;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.biome.Climate;
+import net.minecraft.world.level.levelgen.WorldGenSettings;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.server.ServerStartedEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -48,6 +55,33 @@ public final class ParameterListEncodeCache<T> implements Codec<Climate.Paramete
 
     public static <T> Codec<Climate.ParameterList<T>> wrap(Codec<Climate.ParameterList<T>> delegate) {
         return new ParameterListEncodeCache<>(delegate);
+    }
+
+    public static void register() {
+        MinecraftForge.EVENT_BUS.addListener((ServerStartedEvent event) -> prepare(event));
+    }
+
+    private static void prepare(ServerStartedEvent event) {
+        if (broken || !CoOConfig.vanillaReuseBiomeListEncoding || !CoOConfig.vanillaPrepareBiomeListEncoding) {
+            return;
+        }
+        MinecraftServer server = event.getServer();
+        RegistryAccess registries = server.registryAccess();
+        WorldOptions options = server.getWorldData().worldGenOptions();
+        Thread thread = new Thread(() -> {
+            long begin = System.nanoTime();
+            try {
+                for (int i = 0; i <= VERIFIED_REUSES && !broken && server.isRunning(); i++) {
+                    WorldGenSettings.encode(RegistryOps.create(NbtOps.INSTANCE, registries), options, registries);
+                }
+                LOGGER.info("Prepared the biome lists for world saves in {} ms on a background thread", (System.nanoTime() - begin) / 1_000_000L);
+            } catch (Throwable t) {
+                LOGGER.warn("Could not prepare the biome lists, the first world saves encode them instead", t);
+            }
+        }, "CoO biome list encoding");
+        thread.setDaemon(true);
+        thread.setPriority(Thread.MIN_PRIORITY);
+        thread.start();
     }
 
     @Override

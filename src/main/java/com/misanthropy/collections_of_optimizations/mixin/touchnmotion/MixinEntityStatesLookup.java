@@ -96,8 +96,20 @@ public abstract class MixinEntityStatesLookup<T> {
         coo$removals++;
     }
 
+    @Shadow
+    @Final
+    private static java.util.List<EntityStates<?>> ALL;
+
     @Inject(method = "clearAll", at = @At("HEAD"))
     private static void coo$forgetLastLookups(CallbackInfo ci) {
         coo$removals++;
+        synchronized (ALL) {
+            for (EntityStates<?> state : ALL) {
+                MixinEntityStatesLookup<?> cache = (MixinEntityStatesLookup<?>) (Object) state;
+                cache.coo$lastEntry = null;
+                cache.coo$lastKey = null;
+                cache.coo$lastRemovals = -1;
+            }
+        }
     }
 }

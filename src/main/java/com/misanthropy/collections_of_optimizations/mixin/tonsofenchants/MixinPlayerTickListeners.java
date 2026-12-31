@@ -55,6 +55,17 @@ public abstract class MixinPlayerTickListeners {
     private static void coo$singlePhasePlayerTick(TickEvent.PlayerTickEvent event, CallbackInfo ci) {
         if (CoOConfig.tonsofenchantsSinglePhasePlayerTick && event.phase != TickEvent.Phase.START) {
             ci.cancel();
+            return;
+        }
+        if (CoOConfig.tonsofenchantsCheckIntervalFirst && switch (ci.getId()) {
+            case "onPlayerTick" -> event.player.level().getGameTime() % 20L != 0L;
+            case "decayDurability" -> event.player.level().getGameTime() % 40L != 0L;
+            case "repairArmor" -> event.player.level().getGameTime() % 60L != 0L;
+            case "makeHeal" -> event.player.getCommandSenderWorld().getGameTime() % 100L != 0L;
+            case "feedPlayer" -> event.player.tickCount % 200 != 0;
+            default -> false;
+        }) {
+            ci.cancel();
         }
     }
 }

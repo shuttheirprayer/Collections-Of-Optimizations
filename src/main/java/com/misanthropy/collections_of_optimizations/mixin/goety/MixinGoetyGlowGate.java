@@ -40,6 +40,14 @@ public abstract class MixinGoetyGlowGate {
     @Unique
     private static Item coo$focus;
 
+    @Inject(method = "updateLevelInEngines", at = @At("HEAD"), require = 0)
+    private void coo$forgetGlowPlayer(net.minecraft.client.multiplayer.ClientLevel level, org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
+        coo$player = null;
+        coo$focus = null;
+        coo$active = false;
+        coo$stamp = Integer.MIN_VALUE;
+    }
+
     @Inject(method = "shouldEntityAppearGlowing", at = @At("HEAD"), cancellable = true)
     private void coo$goetyGlow(Entity entity, CallbackInfoReturnable<Boolean> cir) {
         Minecraft minecraft = (Minecraft) (Object) this;

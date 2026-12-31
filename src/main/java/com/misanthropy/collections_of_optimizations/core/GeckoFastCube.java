@@ -14,7 +14,6 @@ import software.bernie.geckolib.cache.object.GeoCube;
 import software.bernie.geckolib.cache.object.GeoQuad;
 import software.bernie.geckolib.cache.object.GeoVertex;
 import software.bernie.geckolib.renderer.GeoRenderer;
-import software.bernie.geckolib.util.RenderUtils;
 
 public final class GeckoFastCube {
 
@@ -75,7 +74,7 @@ public final class GeckoFastCube {
                     continue;
                 }
                 normalMatrix.transform(normal.set(quad.normal()));
-                RenderUtils.fixInvertedFlatCube(cube, normal);
+                GeckoFlatFace.faceCamera(cube, quad, pose, normal);
                 int packedNormal = NormI8.pack(normal);
                 for (GeoVertex vertex : quad.vertices()) {
                     Vector3f position = vertex.position();

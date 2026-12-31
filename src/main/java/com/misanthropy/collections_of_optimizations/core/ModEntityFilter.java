@@ -37,7 +37,7 @@ public final class ModEntityFilter {
         return hit;
     }
 
-    private Boolean compute(Class<?> type) {
+    Boolean compute(Class<?> type) {
         for (Class<?> current = type; current != null; current = current.getSuperclass()) {
             if (current.getName().startsWith(this.packagePrefix)) {
                 return Boolean.TRUE;

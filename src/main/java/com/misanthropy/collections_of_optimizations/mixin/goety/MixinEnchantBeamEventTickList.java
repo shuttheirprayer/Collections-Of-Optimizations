@@ -8,6 +8,8 @@ import com.misanthropy.collections_of_optimizations.CoOConfig;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.level.LevelEvent;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -24,6 +26,16 @@ public abstract class MixinEnchantBeamEventTickList {
     private static ClientLevel coo$level;
     @Unique
     private static long coo$tick = Long.MIN_VALUE;
+
+    static {
+        MinecraftForge.EVENT_BUS.addListener((LevelEvent.Unload event) -> {
+            if (event.getLevel() == coo$level) {
+                coo$enchanted.clear();
+                coo$level = null;
+                coo$tick = Long.MIN_VALUE;
+            }
+        });
+    }
 
     @WrapOperation(method = "renderBeams", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;entitiesForRendering()Ljava/lang/Iterable;", remap = true), require = 0)
     private static Iterable<Entity> coo$onlyEnchanted(ClientLevel level, Operation<Iterable<Entity>> original) {

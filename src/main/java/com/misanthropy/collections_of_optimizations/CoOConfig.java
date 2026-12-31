@@ -20,6 +20,7 @@ public final class CoOConfig {
     public static boolean masterEnabled = true;
     public static boolean releaseStoppedServer = true;
     public static boolean goetyawakenScanOncePerTick = true;
+    public static boolean goetyawakenIndexTrails = true;
     public static boolean almostunifiedBucketDuplicates = true;
     public static boolean kubejsIndexGeneratedPack = true;
     public static boolean kubejsSkipFileNameScan = true;
@@ -33,6 +34,7 @@ public final class CoOConfig {
     public static boolean curiosFastEquippedItemMiss = true;
     public static boolean curiosFastFindFirstMiss = true;
     public static boolean curiosLastingMobPresence = true;
+    public static boolean curiosReuseEquippedSet = true;
     public static boolean doespotatotickRememberUpdateFix = true;
     public static boolean curiosReuseCurioMapView = true;
     public static boolean curiosReconcileCachedSlotModifiers = true;
@@ -49,7 +51,6 @@ public final class CoOConfig {
     public static boolean blockswapScanPaletteIds = true;
     public static boolean justdirethingsAvoidChunkTickets = true;
     public static boolean justdirethingsLeanAreaPreviewScan = true;
-    public static boolean goetydelightSkipIdleVisualEffects = true;
     public static boolean goetydelightLeanLogScan = true;
     public static boolean goetydelightCacheLogItems = true;
     public static boolean goetydelightReuseSkinDownload = true;
@@ -60,6 +61,11 @@ public final class CoOConfig {
 
     public static boolean endinglibraryLeanCameraCapLookup = true;
     public static boolean endinglibraryInlineForceTick = true;
+    public static boolean endinglibrarySkipIdleModelEvent = true;
+    public static boolean enderstorageSkipEmptyTankCaches = true;
+    public static boolean enderstorageSkipSettledFluid = true;
+    public static boolean aeinfinityboosterReuseCardScan = true;
+    public static boolean ae2insertexportcardSkipIdleTerminal = true;
 
     public static boolean bettercombatCacheWeaponAttributes = true;
     public static boolean bettercombatOffhandOnlyTwoHandedCheck = true;
@@ -109,6 +115,14 @@ public final class CoOConfig {
     public static boolean immediatelyfastPoolCursor = true;
 
     public static boolean modernfixFastRepresentedTabs = true;
+    public static boolean modernfixEarlyCreativeSearch = true;
+    public static boolean yaclLazyImages = true;
+    public static boolean vanillaCreativeListFastClear = true;
+    public static int vanillaNbtMapStartSize = 4;
+    public static boolean vanillaSingleSnbtWriter = true;
+    public static boolean vanillaReusePacketStringBuffer = true;
+    public static boolean goetyVillagerThreatFilter = true;
+    public static boolean enigmaticdelicacyDirectEffectList = true;
 
     public static int fancymenuSeamlessCaptureInterval = 30;
     public static boolean fancymenuSkipRedundantScaleWrites = true;
@@ -120,6 +134,9 @@ public final class CoOConfig {
     public static boolean emfCacheNbtPerTick = true;
     public static boolean emfParseTokensWithoutExceptions = true;
     public static boolean emfCompiledPatterns = true;
+    public static boolean emfStripSpaces = true;
+    public static boolean emfSkipTokens = true;
+    public static boolean emfDirectArguments = true;
     public static boolean emfIndexedResourceExists = true;
     public static boolean emfReuseCompiledAnimations = true;
     public static boolean emfFastModelRender = true;
@@ -134,11 +151,13 @@ public final class CoOConfig {
 
     public static boolean mowziesmobsReuseKnownLeader = true;
     public static boolean mahoutsukaiMemoAllEntities = true;
+    public static boolean mahoutsukaiBoundScryingText = true;
     public static boolean geckolibReuseBoneQueues = true;
     public static boolean geckolibPrimitiveEasing = true;
     public static boolean geckolibKeyframeLocals = true;
     public static boolean geckolibParseMolangNumbersWithoutExceptions = true;
     public static boolean geckolibShareAnimationData = true;
+    public static boolean geckolibBakeLargeAnimationsLater = true;
     public static boolean ldlibSkipMissingMetadataThrow = true;
     public static int geckolibHoldDistantPosePixels = 0;
     public static int fancymenuInternetProbeSeconds = 600;
@@ -148,9 +167,11 @@ public final class CoOConfig {
     public static boolean vanillaFlatBiomeSearch = true;
     public static boolean vanillaReuseGradientRandom = true;
     public static boolean immersiveEngineeringSkipIdleConnectionPass = true;
+    public static boolean immersiveEngineeringVeinGrid = true;
     public static boolean punchyCacheBlacklistMatch = true;
     public static boolean vanillaWeakBiomeSearchSlot = true;
     public static boolean vanillaReuseBiomeListEncoding = true;
+    public static boolean vanillaPrepareBiomeListEncoding = true;
     public static boolean vanillaGeometricHolderGrowth = true;
     public static boolean vanillaIndexedObjectHolders = true;
     public static boolean vanillaMarkLoadedChunkOnce = true;
@@ -178,6 +199,7 @@ public final class CoOConfig {
 
     public static boolean naturesauraFastAuraChunkSweep = true;
     public static boolean naturesauraResolveWatchedChunks = true;
+    public static boolean naturesauraSkipHiddenHudLookups = true;
 
     public static int xaeroMinimapRenderFpsCap = 0;
     public static boolean xaeroMinimapDeferRadarUpdate = true;
@@ -297,6 +319,7 @@ public final class CoOConfig {
     public static boolean animusCacheEquivalencyPreview = true;
 
     public static boolean patchouliCacheBookItemLookup = true;
+    public static boolean patchouliPrepareBooks = true;
 
     public static boolean structurifyFastStructureSetLookup = true;
     public static boolean structurifySkipDisabledStructureChecks = true;
@@ -335,9 +358,15 @@ public final class CoOConfig {
     public static boolean radiumFixHashPaletteCopy = true;
     public static boolean radiumKeepBorderListeners = true;
     public static boolean modernfixOrderedModelLocations = true;
+    public static boolean modernfixReleaseModelNames = true;
     public static boolean farmersdelightShareToolActionScan = true;
     public static boolean terrablenderLazyNamespaceRules = true;
     public static boolean vanillaSkipIrrelevantFireScan = true;
+    public static boolean curiosReuseSlotTags = true;
+    public static boolean arsnouveauCollectPerksDirectly = true;
+    public static boolean goetySkipIdleSummonScan = true;
+    public static boolean goetyNarrowTrainingScan = true;
+    public static boolean mekanismSingleRadiationChunk = true;
     public static boolean vanillaDryRaycast = true;
     public static boolean vanillaLeanRaycast = true;
     public static boolean touchnmotionFastStrideProbe = true;
@@ -357,6 +386,7 @@ public final class CoOConfig {
     public static boolean forgeRenderLayerMemo = true;
     public static boolean forgePlainTranslationFormat = true;
     public static boolean forgeArmorTexturePathCache = true;
+    public static boolean forgeCompareEnchantmentIds = true;
     public static boolean forgeCustomPayloadHeapCopy = true;
     public static boolean vanillaBoundBeardifierReach = true;
     public static boolean vanillaNumberTagChecks = true;
@@ -417,6 +447,7 @@ public final class CoOConfig {
     public static boolean mowziesmobsCacheEffectRenderTypes = true;
     public static boolean pickupnotifierSkipOpaqueSpriteBuffer = true;
     public static boolean placeboSkipEmptyEnchantmentEvent = true;
+    public static boolean placeboReadBoundHolder = true;
 
     public static boolean photonLeanParticleQuads = true;
     public static boolean photonLeanParticleLight = true;
@@ -448,8 +479,10 @@ public final class CoOConfig {
 
     public static boolean tonsofenchantsSkipAbsentAttributeRemoval = true;
     public static boolean tonsofenchantsFrostbiteSkipClient = true;
+    public static boolean tonsofenchantsFilterFrostbiteScan = true;
     public static boolean tonsofenchantsLeanAttributeLookup = true;
     public static boolean tonsofenchantsSinglePhasePlayerTick = true;
+    public static boolean tonsofenchantsCheckIntervalFirst = true;
 
     public static boolean subtleeffectsDisplayTickPlan = true;
     public static boolean subtleeffectsMemoBiomeFiddles = true;
@@ -515,7 +548,6 @@ public final class CoOConfig {
     public static boolean cataclysmLeanDeeplingSwimRefresh = true;
     public static boolean cataclysmDeeplingRideCheckFirst = true;
     public static boolean cataclysmSwimCheckFirst = true;
-    public static boolean cataclysmLeanMonstrosityBlockBreaking = true;
     public static boolean cataclysmLeanRiftBlockBreaking = true;
     public static boolean cataclysmSkipServerLegSolver = true;
     public static boolean cataclysmCacheHomeDimension = true;
@@ -625,6 +657,8 @@ public final class CoOConfig {
     public static boolean vanillaLeanMenuBroadcast = true;
     public static boolean vanillaLeanTrackerDelta = true;
     public static boolean vanillaCacheBiomeQuartLookups = true;
+    public static boolean vanillaDirectTickPriority = true;
+    public static boolean vanillaDirectEquipmentSlot = true;
     public static boolean vanillaMemoCameraFluid = true;
     public static boolean vanillaIndexModFiles = true;
     public static boolean vanillaIndexModFilesInBackground = true;
@@ -637,6 +671,10 @@ public final class CoOConfig {
     public static boolean vanillaListPaletteWithMask = true;
     public static boolean byepregenDirectSectionLookup = true;
     public static boolean vanillaMultifaceWithoutStreams = true;
+    public static boolean vanillaMultifaceTestOnce = true;
+    public static boolean vanillaPoiSkip = true;
+    public static boolean vanillaSkipScansWithoutMob = true;
+    public static boolean vanillaKeepRefreshedEffects = true;
     public static boolean vanillaShareTemplatePositions = true;
     public static boolean flywheelParkWorkers = true;
     public static boolean flywheelWarmPrograms = true;
@@ -649,6 +687,7 @@ public final class CoOConfig {
     public static boolean vanillaIndexDelegatingPacks = true;
     public static boolean vanillaFastZipPackPaths = true;
     public static boolean vanillaWarmHeavyClassInit = true;
+    public static boolean vanillaPackSpritePixels = false;
     public static boolean vanillaMemoSkyColour = true;
     public static boolean vanillaGuardedEvents = true;
     public static boolean vanillaSkipServerOnlyListenersOnClient = true;
@@ -659,6 +698,8 @@ public final class CoOConfig {
     public static boolean vanillaDeferAmbientParticles = true;
     public static boolean vanillaScheduleClientBlockEntities = true;
     public static boolean vanillaParkServerBlockEntities = true;
+    public static boolean vanillaReuseBlockEntitySupport = true;
+    public static boolean vanillaSkipPermanentTicketIterator = true;
     public static boolean vanillaUnparkOnTickingChange = true;
     public static boolean vanillaServerMobWarmup = true;
     public static boolean vanillaParallelMipmaps = true;
@@ -706,6 +747,7 @@ public final class CoOConfig {
     public static boolean vanillaMemoBlockTickChunk = true;
     public static boolean vanillaReuseNoiseColumnCells = true;
     public static boolean vanillaEarlyStart = true;
+    public static boolean vanillaJoinArea = true;
     public static boolean vanillaCacheBiomeLookups = true;
     public static boolean createsolarMemoGogglesLookup = true;
     public static boolean jerotesTrueFactionOnce = true;
@@ -765,6 +807,7 @@ public final class CoOConfig {
     public static boolean simplyswordsFastIncapacitatedCheck = true;
     public static boolean simplyswordsReusePityLootDeque = true;
     public static boolean simplyswordsSkipSwarmScanWithoutBees = true;
+    public static boolean simplyswordsSkipEmptyOrphanScans = true;
 
     public static boolean apothicattributesSkipReplacedTooltipModifiers = true;
 
@@ -839,6 +882,8 @@ public final class CoOConfig {
 
     public static boolean somakespellsSkipUnlinkedConnectionTick = true;
     public static boolean somakespellsCacheBalanceUuids = true;
+    public static boolean somakespellsEventBaselines = true;
+    public static boolean somakespellsSkipRuleMiss = true;
 
     public static boolean biomancySkipEmptySpawnQuery = true;
     public static boolean biomancyCacheSpatialStorage = true;
@@ -914,6 +959,7 @@ public final class CoOConfig {
     public static boolean goetycataclysmSkipGolemUnloadSweep = true;
     public static boolean goetycataclysmFixWantLootingCheck = true;
     public static boolean goetycataclysmLeanNecromancerSummonCheck = true;
+    public static boolean goetycataclysmNarrowFabricatorScan = true;
     public static boolean goetycataclysmLeanPoseReset = true;
 
     public static boolean fdbossesSkipArenaProtectionScan = true;
@@ -1148,6 +1194,8 @@ public final class CoOConfig {
         builder.pop();
 
         builder.comment("Curios API patches.").push("curios");
+        gate(builder.comment("Reuse tag keys while testing live Curios item tags.")
+                .define("reuseSlotTags", true), v -> curiosReuseSlotTags = v);
         gate(builder
                 .comment("Skip the per-tick curios handler for entity types that have no curio slots at all.")
                 .define("skipSlotlessEntities", true), v -> curiosSkipSlotlessEntities = v);
@@ -1167,8 +1215,11 @@ public final class CoOConfig {
                 .comment("Answer ICuriosItemHandler#findFirstCurio(Item) from the same per-tick set instead of walking every slot handler.")
                 .define("fastFindFirstMiss", true), v -> curiosFastFindFirstMiss = v);
         gate(builder
-                .comment("Keep a mob's set of worn curios until its curio inventory actually changes instead of rebuilding it every tick. Zombies, skeletons and other mobs that Artifacts gives curio slots to had the set rebuilt on every tick. Players still rebuild every tick.")
+                .comment("Keep a mob's set of worn curios until its curio inventory actually changes instead of rebuilding it every tick. Zombies, skeletons and other mobs that Artifacts gives curio slots to had the set rebuilt on every tick. Players still check their slots each tick.")
                 .define("lastingMobPresence", true), v -> curiosLastingMobPresence = v);
+        gate(builder
+                .comment("The first equipment check each tick builds a set of the player's worn curios. Reuse the previous set when the live slots still contain the same sequence of items.")
+                .define("reuseEquippedSet", true), v -> curiosReuseEquippedSet = v);
         gate(builder
                 .comment("Hand out one reusable unmodifiable view of an entity's curio slot map instead of wrapping the map again on every single call.")
                 .define("reuseCurioMapView", true), v -> curiosReuseCurioMapView = v);
@@ -1236,9 +1287,6 @@ public final class CoOConfig {
 
         builder.comment("Goety's Delight patches.").push("goetydelight");
         gate(builder
-                .comment("Skip the per-frame walk over every entity in the level while no entity carries a visual effect. The walk re-arms as soon as one is added or synced.")
-                .define("skipIdleVisualEffects", true), v -> goetydelightSkipIdleVisualEffects = v);
-        gate(builder
                 .comment("Test the log tag against the item itself instead of building a throwaway ItemStack for every item in the registry on every boat plate result lookup.")
                 .define("leanLogScan", true), v -> goetydelightLeanLogScan = v);
         gate(builder
@@ -1275,7 +1323,7 @@ public final class CoOConfig {
 
         builder.comment("CoFH Core patches.").push("cofh");
         gate(builder
-                .comment("Remember which entity classes have a translucent renderer so the per-frame entity walk skips the renderer lookup for the rest.")
+                .comment("CoFH walks every entity during the translucent pass. Skip the walk when neither renderer registry has a translucent renderer, and still flush the buffers. Client.")
                 .define("cacheTranslucentRenderers", true), v -> cofhCacheTranslucentRenderers = v);
         builder.pop();
 
@@ -1383,6 +1431,9 @@ public final class CoOConfig {
                 .comment("Keep one copy of equal keyframe data instead of one per keyframe. GeckoLib reads every keyframe of every animation file into its own objects: a number object per axis, a keyframe object per axis and an empty easing list per keyframe. A big pack ends up with over two million of each, most of them equal (zero, the same angle, the same step), and all of it stays in memory for the whole session, which makes the collector start its cleanup cycles sooner. With this on equal numbers and equal keyframes without easing arguments are created once and shared while animation files load. They are never changed after loading, so every pose is what it was. The lookup tables are dropped a few seconds after loading ends. Client.")
                 .define("shareAnimationData", true), v -> geckolibShareAnimationData = v);
         gate(builder
+                .comment("Read the few very large GeckoLib animation files (over half a megabyte, mostly Saint's Dragons) on a quiet thread after the loading screen instead of in its busiest seconds. A mob that needs one before it is ready waits for it, so nothing ever stands still. Client.")
+                .define("bakeLargeAnimationsLater", true), v -> geckolibBakeLargeAnimationsLater = v);
+        gate(builder
                 .comment("Let mobs that are only a few pixels tall on your screen redo their animation once per game tick instead of on every frame. 0 turns this off, which is the default. Any other number is the on screen height in pixels below which a mob counts as small, worked out from its size, its distance, your field of view, zoom and window height, so it follows spyglasses and resolution instead of a fixed block distance. 24 is about where a two block tall mob sits at 60 blocks at 1080p. A small mob reuses its own pose from earlier in the same tick, never another mob's, so nothing ever pops into the wrong pose, and it moves on to the next pose as soon as the next tick starts, so it is at most one tick behind. Bosses, players, the entity you are looking through, anything riding or being ridden, mobs in the middle of an animation change or a triggered animation, and animations with sound, particle or script keyframes are always animated every frame, so no sound or effect is ever skipped. Head turning and other per frame tweaks a mod adds on top still run every frame. This is the useful part of GeckoLib Animation Optimizer done without its bug where distant mobs of the same kind borrow each other's poses, and it stands down if that mod is installed.")
                 .defineInRange("holdDistantPosePixels", 0, 0, 256), 0, v -> geckolibHoldDistantPosePixels = v);
         builder.pop();
@@ -1395,7 +1446,7 @@ public final class CoOConfig {
                 .comment("Look for screen shaking dragons once per tick instead of once per frame.")
                 .define("cacheShakeScan", true), v -> saintsdragonsCacheShakeScan = v);
         gate(builder
-                .comment("Look for Ignivorus skyfall dragons once per tick instead of walking every loaded entity several times per frame. Client.")
+                .comment("Skyfall walks the loaded entities several times per frame. Reuse the level's tracked Ignivorus list until its membership changes. Requires vanilla.skipScansWithoutMob. Client.")
                 .define("cacheSkyfallScan", true), v -> saintsdragonsCacheSkyfallScan = v);
         gate(builder
                 .comment("Draw the dragon riding HUD (breath meters, ride health bar, melee mode toast) once per frame instead of once after every HUD overlay. Client.")
@@ -1428,8 +1479,20 @@ public final class CoOConfig {
                 .comment("Work out which creative tabs JEI covers by indexing its item list once, instead of asking every tab whether it holds every item. Stock compares each item against each tab, and each comparison hashes the item's NBT, so the first creative search freezes for as long as it takes. Client.")
                 .define("fastRepresentedTabs", true), v -> modernfixFastRepresentedTabs = v);
         gate(builder
+                .comment("Search item names while JEI is still starting. ModernFix answers the creative search with JEI's index, and until that is ready, 20 to 35 seconds after joining, it builds a full vanilla search index over the tooltips of every item on the render thread instead, which stops the game for ten seconds. With this on those first searches look at names, ids and tags only, and an open search is repeated once JEI is ready. Client.")
+                .define("earlyCreativeSearch", true), v -> modernfixEarlyCreativeSearch = v);
+        gate(builder
                 .comment("Let mods walk ModernFix's list of model locations in a straight line. With ModernFix's dynamic resources on, every model bake handler is shown a set of every model location in the game, millions of entries, and mods such as Mekanism, Alex's Mobs and Alex's Caves walk all of it on every resource load. That set keeps its order as a chain of links scattered over a huge table, so each step is a cache miss. With this on the same set also records its entries in the order they went in and walks that list instead, giving the same entries in the same order. Lookups and sizes still come from the set itself, and if anything ever removes from the set it goes back to the stock walk. Client. Turn it off for stock behaviour.")
                 .define("orderedModelLocations", true), v -> modernfixOrderedModelLocations = v);
+        gate(builder
+                .comment("Let go of ModernFix's list of model names once the mods have seen it. ModernFix writes down a name for every state of every block for the model events, and one mod that keeps its event keeps the whole list for as long as the game runs, close to a million names in a big pack. With this on the list is emptied after each event and written again if anybody ever asks for it. Needs orderedModelLocations. Client.")
+                .define("releaseModelNames", true), v -> modernfixReleaseModelNames = v);
+        builder.pop();
+
+        builder.comment("YetAnotherConfigLib patches.").push("yacl");
+        gate(builder
+                .comment("Decode the pictures of settings screens when a screen first shows them. Stock looks for every .webp and .gif in every pack and decodes all of them on every start and resource reload, seconds of processor time in the busiest part of loading, for pictures most players never open. A picture may appear a moment after its screen. Client.")
+                .define("lazyImages", true), v -> yaclLazyImages = v);
         builder.pop();
 
         builder.comment("FancyMenu patches.").push("fancymenu");
@@ -1469,6 +1532,12 @@ public final class CoOConfig {
         gate(builder
                 .comment("Compile the handful of regular expressions EMF checks every animation variable against once instead of on every check, and walk animation text with a plain character loop instead of a stream, while models load.")
                 .define("compiledPatterns", true), v -> emfCompiledPatterns = v);
+        gate(builder.comment("Remove whitespace from EMF animation expressions with a character scan during model loading. Client.")
+                .define("stripAnimationSpaces", true), v -> emfStripSpaces = v);
+        gate(builder.comment("Skip EMF part substitutions when the expression has no matching text. Client.")
+                .define("skipMissingPartTokens", true), v -> emfSkipTokens = v);
+        gate(builder.comment("Split EMF function arguments directly at unescaped top-level commas. Client.")
+                .define("directAnimationArguments", true), v -> emfDirectArguments = v);
         gate(builder
                 .comment("Answer the misses of the model file existence check from the list EMF already made. EMF lists every model file under emf/cem and optifine/cem once per resource reload, but for every file that is not in that list it still asked each resource pack in turn, hundreds of packs on disk, whether the file exists, and nearly every such question is a miss. With this on those misses are answered from the list, and files are found exactly as before. Client.")
                 .define("indexedResourceExists", true), v -> emfIndexedResourceExists = v);
@@ -1533,6 +1602,9 @@ public final class CoOConfig {
 
         builder.comment("Nature's Aura patches.").push("naturesaura");
         gate(builder
+                .comment("Covenant of the Seven replaces three HUD elements but Nature's Aura still searches Curios and the inventory for them every tick. Keep the original effect icon refresh and let Covenant read the live map without repeated reflection. Client.")
+                .define("skipHiddenHudLookups", true), v -> naturesauraSkipHiddenHudLookups = v);
+        gate(builder
                 .comment("Keep each chunk's Nature's Aura capability handle instead of walking the capability dispatcher once per loaded chunk per second.")
                 .define("fastAuraChunkSweep", true), v -> naturesauraFastAuraChunkSweep = v);
         gate(builder
@@ -1580,6 +1652,9 @@ public final class CoOConfig {
         gate(builder
                 .comment("Skip Immersive Engineering's failed wire connection overlay when there are no failed connections to show. It set up a fresh set of render buffers and started two empty draw batches every frame for nothing.")
                 .define("skipIdleConnectionPass", true), v -> immersiveEngineeringSkipIdleConnectionPass = v);
+        gate(builder
+                .comment("Look for neighbouring ore veins in a grid. Immersive Engineering compared every possible new vein with every vein of the dimension, one chunk at a time, so generating land got slower the more of a world was explored. The veins stay the same.")
+                .define("veinGrid", true), v -> immersiveEngineeringVeinGrid = v);
         builder.pop();
 
         builder.comment("TerraBlender patches.").push("terrablender");
@@ -1838,6 +1913,9 @@ public final class CoOConfig {
         gate(builder
                 .comment("Stop the Slicing enchantment tick handler from reading, and thereby creating, a ForgeData compound on every entity on both sides every tick.")
                 .define("skipUnsetPersistentData", true), v -> enigmaticdelicacySkipUnsetPersistentData = v);
+        gate(builder
+                .comment("Compare effects with Enigmatic Delicacy's four unremovable ones directly. Stock builds a new resource name for each of them and looks it up in the registry, up to four times for every handler, whenever any effect on any mob is applied or removed. The answer is the same.")
+                .define("directEffectList", true), v -> enigmaticdelicacyDirectEffectList = v);
         builder.pop();
 
         builder.comment("Enigmatic Legacy patches.").push("enigmaticlegacy");
@@ -1937,6 +2015,9 @@ public final class CoOConfig {
         gate(builder
                 .comment("Answer 'is this item one of the guide books' from a per item cache.")
                 .define("cacheBookItemLookup", true), v -> patchouliCacheBookItemLookup = v);
+        gate(builder
+                .comment("Build the guide books on a worker thread after joining. Patchouli read and built every book in one frame at each join, which froze the game for one to two seconds. Opening a book earlier waits for the rest. Client.")
+                .define("prepareBooks", true), v -> patchouliPrepareBooks = v);
         builder.pop();
 
         builder.comment("Structure Essentials patches.").push("structureessentials");
@@ -1979,10 +2060,10 @@ public final class CoOConfig {
 
         builder.comment("Bosses' Rises patches.").push("bossesrise");
         gate(builder
-                .comment("Only collect Bosses' Rises entities in its per player cinematic scan.")
+                .comment("Only collect Bosses' Rises entities in its per player cinematic scan. With vanilla.skipScansWithoutMob the client can also skip the camera and overlay searches while none are loaded.")
                 .define("narrowCinematicScan", true), v -> bossesriseNarrowCinematicScan = v);
         gate(builder
-                .comment("Walk only Bosses' Rises entities in the per frame boss VFX pass instead of every entity in the level.")
+                .comment("The boss VFX pass walks every loaded entity each frame. Reuse the level's ordered list of Bosses' Rises entities until one enters or leaves. Requires vanilla.skipScansWithoutMob. Client.")
                 .define("leanVfxScan", true), v -> bossesriseLeanVfxScan = v);
         builder.pop();
 
@@ -2105,6 +2186,9 @@ public final class CoOConfig {
                 .comment("Remember armor texture paths instead of formatting them again for every armor piece on every mob in every frame. Forge builds the path of each worn armor texture with a full string format call each time it is drawn, so a room full of armored piglins or zombies spends a noticeable part of the frame parsing the same format string. With this on each finished path is kept and handed back for the same material, layer and overlay, mods that pick their own armor textures are still asked every time, and the texture that ends up drawn is exactly the same. Client. Turn it off for stock behaviour.")
                 .define("armorTexturePathCache", true), v -> forgeArmorTexturePathCache = v);
         gate(builder
+                .comment("When checking an item's level of one enchantment, Forge parses every stored name into a new resource location. Compare the name directly with the enchantment being looked up, including names with an omitted Minecraft namespace. Equipment and item enchantment hooks still run.")
+                .define("compareEnchantmentIds", true), v -> forgeCompareEnchantmentIds = v);
+        gate(builder
                 .comment("Stop modded network packets from leaking off heap memory on the client. When a mod packet arrives, Forge versions before 47.4.24 copy its data into Netty's pooled off heap memory and never give that copy back, and some mods that read the data themselves never give it back either, so on a busy server direct memory keeps growing until the game runs out. With this on the copy is made in normal memory instead, with the same bytes and the same read position, so the garbage collector cleans it up whether or not anyone releases it. Turn it off for stock behaviour.")
                 .define("customPayloadHeapCopy", true), v -> forgeCustomPayloadHeapCopy = v);
         builder.pop();
@@ -2116,6 +2200,9 @@ public final class CoOConfig {
         gate(builder
                 .comment("Collect a compound's entries first and then build its map at the exact size, instead of starting at two entries and rehashing every time it fills up. Most chunk, entity and structure compounds hold three to ten entries, so the old way threw away two or three sets of arrays per compound. The map holds the same entries; entries that hash alike can come out in a different order. Needs fastLoad. Turn it off for the growing map.")
                 .define("presizeCompounds", true), v -> NbtFastLoad.presizeCompounds = v);
+        gate(builder
+                .comment("Reuse the same short tag names in packets as in files. Netty normally makes new byte and character arrays for every name, even when hundreds of items use the same names. The table holds at most 1024 short names per reading thread. Needs fastLoad.")
+                .define("sharePacketKeys", true), v -> NbtFastLoad.sharePacketKeys = v);
         plain(builder
                 .comment("How deep compound tags may nest before the rest of that branch is dropped with a warning, same as LongNbtKiller's setting of the same name. Vanilla throws at 512.")
                 .defineInRange("maxDepthForCompoundTag", Integer.MAX_VALUE, 512, Integer.MAX_VALUE), v -> NbtFastLoad.maxCompoundDepth = v);
@@ -2153,6 +2240,8 @@ public final class CoOConfig {
         builder.pop();
 
         builder.comment("Mekanism patches.").push("mekanism");
+        gate(builder.comment("Check a single irradiated chunk directly before expanding the search area.")
+                .define("singleRadiationChunk", true), v -> mekanismSingleRadiationChunk = v);
         gate(builder
                 .comment("Answer a radiation level question with the background level straight away while no radiation source exists anywhere. Mekanism asked for the radiation around every living entity and every player on a regular basis, and each question built a coordinate, a chunk position and a walk over the surrounding chunks of an empty source table. With this on, while that table is empty the answer is the same background level and magnitude the walk would have ended with, and the moment a source exists the full walk runs again.")
                 .define("skipEmptyRadiationScan", true), v -> mekanismSkipEmptyRadiationScan = v);
@@ -2164,6 +2253,27 @@ public final class CoOConfig {
                 .define("cacheFrameTagKeys", true), v -> tooltipoverhaulCacheFrameTagKeys = v);
         builder.pop();
 
+        builder.comment("AEInfinityBooster patches.").push("aeinfinitybooster");
+        gate(builder
+                .comment("The booster checks every access point for cards once per access point. Reuse its card decision within one terminal range check, keeping local and remote points separate.")
+                .define("reuseCardScan", true), v -> aeinfinityboosterReuseCardScan = v);
+        builder.pop();
+
+        builder.comment("AE2 Insert Export Card patches.").push("ae2insertexportcard");
+        gate(builder
+                .comment("The add-on constructs a menu host and searches the grid every inventory tick even without an insert or export card. Skip the search for idle stock terminals and avoid building empty hosts when already linked. Server.")
+                .define("skipIdleTerminal", true), v -> ae2insertexportcardSkipIdleTerminal = v);
+        builder.pop();
+
+        builder.comment("EnderStorage patches.").push("enderstorage");
+        gate(builder
+                .comment("EnderStorage updates a tank cache every tick even for players who have never seen a tank. Skip empty caches when there is no visibility change to send.")
+                .define("skipEmptyTankCaches", true), v -> enderstorageSkipEmptyTankCaches = v);
+        gate(builder
+                .comment("Every tank and each previously seen item frequency copies its fluid stack and tags every tick while animating toward the server amount. Skip the copy and interpolation once the displayed stack matches the server stack. Client.")
+                .define("skipSettledFluid", true), v -> enderstorageSkipSettledFluid = v);
+        builder.pop();
+
         builder.comment("Ending Library patches.").push("endinglibrary");
         gate(builder
                 .comment("Skip building the capability name fallback on every camera capability lookup when the registered capability is already resolved.")
@@ -2171,6 +2281,9 @@ public final class CoOConfig {
         gate(builder
                 .comment("Run Ending Library's forced entity capability tick without a lambda per capability. For every entity on every level tick Ending Library walks all of the entity's auto capabilities and hands each one a new capturing lambda, although only capabilities that can force a tick matter. With this on, the capabilities are walked in the same order with a plain loop and only the present ones that can force a tick are called, with the same entity, so every forced tick still happens exactly as before.")
                 .define("inlineForceTick", true), v -> endinglibraryInlineForceTick = v);
+        gate(builder
+                .comment("Ending Library creates an event for every rendered item model pass. Skip it for ordinary items when the only listener is its GUI light effect. Extra listeners and special GUI items keep the original event. Client.")
+                .define("skipIdleModelEvent", true), v -> endinglibrarySkipIdleModelEvent = v);
         builder.pop();
 
         builder.comment("Punchy patches.").push("punchy");
@@ -2357,6 +2470,9 @@ public final class CoOConfig {
         gate(builder
                 .comment("Skip the event object and event bus dispatch Placebo builds on every single ItemStack enchantment level lookup while nothing is listening to GetEnchantmentLevelEvent. The enchantment map is still handed back as a fresh copy, exactly like Placebo does, so callers that change it or rely on its order see no difference.")
                 .define("skipEmptyEnchantmentEvent", true), v -> placeboSkipEmptyEnchantmentEvent = v);
+        gate(builder
+                .comment("Read an already bound dynamic holder without building an error message on each successful lookup. Placebo still binds missing values and handles reloads and errors.")
+                .define("readBoundHolder", true), v -> placeboReadBoundHolder = v);
         builder.pop();
 
         builder.comment("Photon patches.").push("photon");
@@ -2529,11 +2645,17 @@ public final class CoOConfig {
                 .comment("Skip the Frostbite entity scan on the client, where it cannot do anything.")
                 .define("frostbiteSkipClient", true), v -> tonsofenchantsFrostbiteSkipClient = v);
         gate(builder
+                .comment("Frostbite collects every nearby entity each player tick and creates persistent data on each one just to read a flag. Filter by existing data during the same search and let the original handler process the marked entities.")
+                .define("filterFrostbiteScan", true), v -> tonsofenchantsFilterFrostbiteScan = v);
+        gate(builder
                 .comment("Look the attribute up once instead of three times.")
                 .define("leanAttributeLookup", true), v -> tonsofenchantsLeanAttributeLookup = v);
         gate(builder
                 .comment("Run each of the seventeen PlayerTickEvent listeners once a tick instead of twice.")
                 .define("singlePhasePlayerTick", true), v -> tonsofenchantsSinglePhasePlayerTick = v);
+        gate(builder
+                .comment("Hunger, Decay, Praise the Sun, Blessed Item and Nutrition inspect equipment every tick even though each can act only once every 20 to 200 ticks. Check the same world or player clock first and leave the full handler in charge on those ticks.")
+                .define("checkIntervalFirst", true), v -> tonsofenchantsCheckIntervalFirst = v);
         builder.pop();
 
         builder.comment("Subtle Effects patches.").push("subtleeffects");
@@ -2648,6 +2770,11 @@ public final class CoOConfig {
         builder.pop();
 
         builder.comment("Goety patches.").push("goety");
+        gate(builder.comment("Skip nearby servant counts when a Goety necromancer has no target.")
+                .define("skipIdleSummonScan", true), v -> goetySkipIdleSummonScan = v);
+        gate(builder
+                .comment("Goety training blocks check the summon limit by walking every entity every tick, even when idle. Skip the walk if there are too few servants to reach the limit. Otherwise reuse just that class of servants until one enters or leaves tracking. The block still checks ownership and life each time. Needs vanilla.skipScansWithoutMob. Server.")
+                .define("narrowTrainingScan", true), v -> goetyNarrowTrainingScan = v);
         gate(builder
                 .comment("Reuse the LazyOptional Goety's capability providers build.")
                 .define("cacheCapabilityOptional", true), v -> goetyCacheCapabilityOptional = v);
@@ -2672,6 +2799,9 @@ public final class CoOConfig {
         gate(builder
                 .comment("Find the mobs with an enchanting tether once per tick instead of every frame. Goety walks every entity in the world and looks up each one's enchanter every frame to draw tether beams that almost never exist. A tether that starts this tick shows up on the next one. Client.")
                 .define("tickListEnchantBeams", true), v -> goetyTickListEnchantBeams = v);
+        gate(builder
+                .comment("Let villagers look for Goety's enemies by type first. Every tick Goety asks every villager for all mobs it can see, which traces a line of sight to each neighbour, and then throws away everything that is not one of six Goety mobs. With this on only those six are traced. Server.")
+                .define("villagerThreatFilter", true), v -> goetyVillagerThreatFilter = v);
         gate(builder
                 .comment("Answer repeated CuriosFinder#findCurio(LivingEntity, Predicate) lookups from a per-tick per-entity memo.")
                 .define("memoCurioFilter", true), v -> goetyMemoCurioFilter = v);
@@ -2756,9 +2886,6 @@ public final class CoOConfig {
         gate(builder
                 .comment("Let the Coral Golem and Coralssus skip a collision test whose answer cannot matter. Every tick they tested a collision box and only then looked at whether they were already in the swim state they were about to set. With this on the swim state is looked at first, so they switch between swimming and walking at exactly the same moments. Both sides. Turn it off for stock behaviour.")
                 .define("swimCheckFirst", true), v -> cataclysmSwimCheckFirst = v);
-        gate(builder
-                .comment("Make the Netherite Monstrosity's walking block breaking cheaper. While it walks, both the current and the old Monstrosity scan every block around their body every tick it is allowed to break things, creating new positions and looking up a block entity at every spot, even air. With this on the scan reuses one position and only looks up a block entity where the original actually uses it, so the same blocks break and drop the same way. Server. Turn it off for stock behaviour.")
-                .define("leanMonstrosityBlockBreaking", true), v -> cataclysmLeanMonstrosityBlockBreaking = v);
         gate(builder
                 .comment("Make the Leviathan's Dimensional Rift block breaking much cheaper. A rift scans a 31 by 31 by 31 cube, almost 30000 blocks, every tick for its whole 15 second life, reading two blocks, a block entity and creating two positions at every spot. With this on empty air chunk sections are skipped outright, each block is read once instead of twice, and the block entity is only looked up where it decides anything, so exactly the same blocks are torn out in the same order with the same random rolls. Server. Turn it off for stock behaviour.")
                 .define("leanRiftBlockBreaking", true), v -> cataclysmLeanRiftBlockBreaking = v);
@@ -2861,6 +2988,8 @@ public final class CoOConfig {
         builder.pop();
 
         builder.comment("Ars Nouveau patches.").push("arsnouveau");
+        gate(builder.comment("Collect equipped perks in one list in armor slot order.")
+                .define("collectPerksDirectly", true), v -> arsnouveauCollectPerksDirectly = v);
         gate(builder
                 .comment("Ticks between refreshes of the offscreen sky texture, which costs a second full sky, cloud and weather pass plus a fog event post every frame. 1 refreshes once a tick, 0 restores the stock every frame behaviour. Client.")
                 .defineInRange("skyTextureInterval", 1, 0, 200), 0, v -> arsnouveauSkyTextureInterval = v);
@@ -3019,6 +3148,17 @@ public final class CoOConfig {
 
         builder.comment("Vanilla patches. These are the only patches here that are not aimed at a specific mod.").push("vanilla");
         gate(builder
+                .comment("Empty growing item lists in one go. Vanilla takes the entries out one at a time from the front and moves all the others up each time, which stops the game for a moment whenever the creative search list is replaced in a pack with tens of thousands of items.")
+                .define("creativeListFastClear", true), v -> vanillaCreativeListFastClear = v);
+        gate(builder
+                .comment("How many entries a new, empty data tag makes room for. Radium reserves room for 24 in every tag, although most tags hold one to three entries, and that shows up as garbage in every fight and every save. Tags still grow as needed and hold the same data. 16 is Radium's own setting. Only does something with Radium installed.")
+                .defineInRange("nbtMapStartSize", 4, 1, 16), 16, v -> vanillaNbtMapStartSize = v);
+        gate(builder
+                .comment("Vanilla builds a new text writer and string for every element of a list or compound tag. Write the nested data into one builder while keeping sorted keys, quoting and scalar formatting.")
+                .define("singleSnbtWriter", true), v -> vanillaSingleSnbtWriter = v);
+        gate(builder.comment("Vanilla reads a packet's string tags through Netty, which can allocate byte and character arrays for each value. Reuse the reading thread's small buffers and decode ordinary ASCII directly. String values stay out of the tag name cache.")
+                .define("reusePacketStringBuffer", true), v -> vanillaReusePacketStringBuffer = v);
+        gate(builder
                 .comment("When a world is opened Forge re-applies the registry ids saved in it and rebuilds every registry, even when the ids are exactly the ones the game already uses. Skip that when every saved id, alias and owner matches the running game. Anything different takes the normal path.")
                 .define("skipIdenticalRegistrySnapshot", true), v -> vanillaSkipIdenticalRegistrySnapshot = v);
         gate(builder
@@ -3037,7 +3177,10 @@ public final class CoOConfig {
                 .comment("Packs whose overworld or nether keeps its biome list inside level.dat (thousands of entries in big packs) encode that whole list again on the server thread at every autosave, /save and world close, entry by entry through the game's codecs. While the list is the very same list holding the very same entries, written against the same biome registry, hand back a copy of the encoding made at the last save instead. The first two reuses are also encoded fresh and compared, and any difference turns this off for good, so level.dat holds exactly the same data. Server.")
                 .define("reuseBiomeListEncoding", true), v -> vanillaReuseBiomeListEncoding = v);
         gate(builder
-                .comment("Forge grows each registry's holder list by exactly one slot per registered entry, copying the whole list every time. Grow it in bigger steps instead. The list holds the same entries, only its spare room differs.")
+                .comment("Make the encoding that reuseBiomeListEncoding keeps, and its two checks, on a background thread right after the world has started. Without it the first three saves of a session still encode the lists on the server thread. Needs reuseBiomeListEncoding. Server.")
+                .define("prepareBiomeListEncoding", true), v -> vanillaPrepareBiomeListEncoding = v);
+        gate(builder
+                .comment("Forge and vanilla grow each registry's holder list by exactly one slot per registered entry, copying the whole list every time. Grow it in bigger steps instead. The list holds the same entries, only its spare room differs.")
                 .define("geometricHolderGrowth", true), v -> vanillaGeometricHolderGrowth = v);
         gate(builder
                 .comment("After each registry is filled at startup Forge refreshes every registry object reference in the game just to update the ones for that registry. Keep them sorted by registry so each refresh only touches its own. References Forge cannot place are still refreshed every time.")
@@ -3051,6 +3194,9 @@ public final class CoOConfig {
         gate(builder
                 .comment("Goety Awaken looks for its Nameless One boss around the player in every fog and level render pass. Look once per tick instead.")
                 .define("goetyAwakenBossScanOncePerTick", true), v -> goetyawakenScanOncePerTick = v);
+        gate(builder
+                .comment("Goety Awaken scans every rendered entity for trail drawing and cleanup. Share an ordered selection of possible trail owners until one starts or stops tracking. Client.")
+                .define("goetyAwakenIndexTrails", true), v -> goetyawakenIndexTrails = v);
         gate(builder
                 .comment("Almost Unified compares every unified recipe with every recipe of the same type on each data pack load to find duplicates. Only compare recipes whose compared fields are the same, the duplicates found are identical.")
                 .define("almostUnifiedGroupedDuplicateCheck", true), v -> almostunifiedBucketDuplicates = v);
@@ -3108,6 +3254,10 @@ public final class CoOConfig {
         gate(builder
                 .comment("Answer repeated biome lookups on the render thread from a small per tick cache. Fog and sky colour sample 27 biomes per call, several times a frame.")
                 .define("cacheBiomeQuartLookups", true), v -> vanillaCacheBiomeQuartLookups = v);
+        gate(builder.comment("Decode saved tick priorities directly instead of searching the priority list.")
+                .define("directTickPriority", true), v -> vanillaDirectTickPriority = v);
+        gate(builder.comment("Look up standard equipment slots directly by name or index. Unknown values use the original lookup.")
+                .define("directEquipmentSlot", true), v -> vanillaDirectEquipmentSlot = v);
         gate(builder
                 .comment("Work out what fluid the camera is in once per camera position instead of once per caller.")
                 .define("memoCameraFluid", true), v -> vanillaMemoCameraFluid = v);
@@ -3142,6 +3292,27 @@ public final class CoOConfig {
                 .comment("Check the faces of glow lichen, sculk veins and other multiface blocks with a plain loop instead of building a stream for every check. World generation and block updates of sculk veins run this for every block they touch. Same answer.")
                 .define("multifaceWithoutStreams", true), v -> vanillaMultifaceWithoutStreams = v);
         gate(builder
+                .comment("Glow lichen, sculk veins and frost look for a place to grow in every direction, but a slip in vanilla makes them test the same neighbour up to 20 times instead of walking on. Test it once. Same world.")
+                .define("multifaceTestOnce", true), v -> vanillaMultifaceTestOnce = v);
+        gate(builder
+                .comment("Every block change asks twice whether the block is a bed, a workstation or a portal. Remember per block type that it never is, and skip the lookup. Asked again whenever a world is opened.")
+                .define("poiSkip", true), v -> vanillaPoiSkip = v);
+        gate(builder
+                .comment("Track the classes in the level's visible entity list. Camera shake, wight fog and wind chimes can skip empty searches. Visual cleanup, trail rendering and servant checks can avoid full level walks.")
+                .define("skipScansWithoutMob", true), v -> vanillaSkipScansWithoutMob = v);
+        builder
+                .comment("Join block shapes a whole row of cells at a time instead of asking about every single cell. Blocks build thousands of shapes while the game starts. Same shapes. Needs a restart.")
+                .define("joinShapesByRow", true);
+        builder
+                .comment("Vanilla builds a test crash report on the main thread before the game starts, to load the classes a real one needs. Build it on its own thread while startup goes on. Needs a restart.")
+                .define("preloadCrashReportAside", true);
+        builder
+                .comment("A block state with no properties keeps its own empty lookup table. Give them all one shared empty table. FerriteCore already does this, so it is off with FerriteCore. Needs a restart.")
+                .define("shareEmptyStateTables", true);
+        gate(builder
+                .comment("When a beacon, an aura or a curio renews an effect with the same strength, leave the attribute bonuses it already gives in place instead of taking them off and putting them back on. Effects with their own code for that keep it.")
+                .define("keepRefreshedEffects", true), v -> vanillaKeepRefreshedEffects = v);
+        gate(builder
                 .comment("Give every structure piece the same block position objects for the same spots inside the piece instead of a new one per block. Loaded structure pieces hold millions of these, almost all of them repeats, so the pieces take noticeably less memory and loading new ones makes less garbage. Positions read the same.")
                 .define("shareTemplatePositions", true), v -> vanillaShareTemplatePositions = v);
         gate(builder
@@ -3162,6 +3333,9 @@ public final class CoOConfig {
         gate(builder
                 .comment("Run the slow one-time setup of a few client classes at the title screen instead of in the middle of play. Supplementaries word-wraps its whole Bee Movie easter egg text the first time any of its signs is drawn, which froze the game for about 20 ms when walking up to the first sign. Client.")
                 .define("warmHeavyClassInit", true), v -> vanillaWarmHeavyClassInit = v);
+        gate(builder
+                .comment("After loading, squeeze the copies of block and item pictures that stay in memory although the graphics card already has them. A picture is unpacked by itself the moment a mod reads it. Saves system memory. Client, off until it is measured.")
+                .define("packSpritePixels", false), v -> vanillaPackSpritePixels = v);
         gate(builder
                 .comment("Work out the sky colour once per camera position per frame. Fog setup, the sky renderer and shader uniform packs each ask for it separately and every call samples 27 biomes.")
                 .define("memoSkyColour", true), v -> vanillaMemoSkyColour = v);
@@ -3247,6 +3421,9 @@ public final class CoOConfig {
                 .comment("Before letting anyone in, vanilla waits for all 441 spawn chunks to be loaded and ticking, which on a new world means generating them first (10 seconds on a fast PC, much longer on a slow one) and on an existing world means loading them even when nobody stands there. Start once the 7x7 core around spawn is ticking instead; the rest of the spawn chunks keep loading in the background with the same ticket, so spawn chunk farms and anything else that relies on them work exactly as before. Server.")
                 .define("earlyStart", true), v -> vanillaEarlyStart = v);
         gate(builder
+                .comment("Start loading the chunks around the player while the world is still starting. Vanilla only asks for them once the player is in, several seconds later, while the chunk workers sit idle. The chunks are loaded but not ticked, spawn chunks still come first, and the request ends by itself after 30 seconds. Single player only.")
+                .define("joinArea", true), v -> vanillaJoinArea = v);
+        gate(builder
                 .comment("Remember the biome picked at each biome cell for the noise biome source. While generating, every chunk asks again for the biomes just outside its own edges, which are the edge biomes its neighbours already worked out, and each answer is a full climate sample plus a search over every biome in the pack. Answers come from the same biome source, so biomes are identical.")
                 .define("cacheBiomeLookups", true), v -> vanillaCacheBiomeLookups = v);
         gate(builder
@@ -3274,7 +3451,7 @@ public final class CoOConfig {
                 .comment("Mob goal selectors skip the per goal check for disabled control flags while no flag is disabled, which is nearly always: flags are only disabled while a rider steers the mob. The same goals start and stop. Turn it off for stock behaviour.")
                 .define("skipEmptyDisabledFlags", true), v -> vanillaSkipEmptyDisabledFlags = v);
         gate(builder
-                .comment("When a chunk is generated next to villages, ruins or other structures that blend into the terrain, every block adds up a term for every structure piece and every jigsaw connection nearby, even though a piece only reaches 5 to 12 blocks past its box. With this on, each chunk works out once which pieces can reach each column, and every block only adds up those, in the same order. Every term it skips is exactly zero, so the result is identical to the last bit. Chunks whose pieces use unusual box types keep the full list. Turn it off for stock behaviour.")
+                .comment("When generating terrain near a structure, vanilla checks every nearby piece and jigsaw connection at every block. For large lists, the chunk keeps track of which terms can reach each X, Y and Z coordinate. It skips only zero contributions and adds the rest in the original order. Unusual box types keep the full list. Server.")
                 .define("boundBeardifierReach", true), v -> vanillaBoundBeardifierReach = v);
         gate(builder
                 .comment("Every tag test the game makes, such as is this block climbable or is this item a sword, looks the tag up in the block's or item's tag set by hashing the tag name and comparing it with the stored names. With this on, each tag gets a number the first time it is used and each block, item and entity type keeps the sorted numbers of its tags, so a test compares two numbers instead. The numbers are rebuilt whenever tags are reloaded, so the answer is always the same as the set's own. Turn it off for stock behaviour.")
@@ -3300,6 +3477,12 @@ public final class CoOConfig {
         gate(builder
                 .comment("On the server, stop visiting block entities whose chunk is not ticking blocks. With a big render distance most loaded chunks only hold still, yet every block entity in them was looked at every tick just to be told no. They are set aside per chunk and handed back the moment the chunk ticks again (or Immersive Optimization lets it tick), with nothing lost. They can tick in a different order relative to block entities of other chunks than before. Server.")
                 .define("parkServerBlockEntities", true), v -> vanillaParkServerBlockEntities = v);
+        gate(builder
+                .comment("With Jaden's Nether Expansion or Species, every ticking block entity runs extra checks for supported blocks. Reuse a successful check while the block state, type and immutable list of supported blocks stay the same. Subclasses and blocks accepted only by another mod still use the full check.")
+                .define("reuseBlockEntitySupport", true), v -> vanillaReuseBlockEntitySupport = v);
+        gate(builder
+                .comment("The server creates an iterator for each chunk's tickets every tick to remove expired ones. Skip that iterator when the chunk has just one ticket and it never expires. Timed or mixed tickets still use the full check. Server.")
+                .define("skipPermanentTicketIterator", true), v -> vanillaSkipPermanentTicketIterator = v);
         gate(builder
                 .comment("Only look through parked block entities again when the server's list of block ticking chunks has changed, and once a second as a safety net. Which chunks tick blocks only changes when that list changes, so a parked block entity still wakes up on the same tick its chunk starts ticking again, but standing still no longer checks every parked chunk on every tick. Needs parkServerBlockEntities.")
                 .define("unparkOnTickingChange", true), v -> vanillaUnparkOnTickingChange = v);
@@ -3376,7 +3559,7 @@ public final class CoOConfig {
                 .comment("Give back the graphics memory of an off-screen picture that a mod threw away without releasing it. Normally that memory stays taken until the game closes. Only frees what the graphics card confirms belongs to that picture, and writes a line to the log naming it. Costs nothing while no mod leaks. Client.")
                 .define("freeLeakedRenderTargets", true), v -> vanillaFreeLeakedRenderTargets = v);
         gate(builder
-                .comment("Remember the text form of every resource id after it is built once. Overlays, textures, sounds and many mods turn the same ids into text every frame, and each time that built a new string and hashed it again.")
+                .comment("Remember the text form of every resource id after it is built once. Overlays, textures, sounds and many mods turn the same ids into text every frame, and each time that built a new string and hashed it again. When FastChunkGen ships its own resource id cache, its allocation setting controls this instead.")
                 .define("cacheResourceLocationString", true), v -> vanillaCacheResourceLocationString = v);
         gate(builder
                 .comment("Remember whether a client entity is fire immune for the rest of the tick. The fire overlay and particle mods ask every entity this every frame, and in this pack each answer runs through several mods' checks, including a pet enchantment lookup and a persistent data read. The answer is at most one tick old, and only on the client, where it only decides whether flames are drawn. Client.")
@@ -3537,6 +3720,9 @@ public final class CoOConfig {
         gate(builder
                 .comment("Skip the Hivemind swarm check while no Simply Swords bee exists in a dimension. The stock check walks every entity in every dimension once per tick looking for a swarm bee. With this on, bees are counted as they enter and leave the world, and the full check only runs while at least one is present, so swarms behave exactly the same.")
                 .define("skipSwarmScanWithoutBees", true), v -> simplyswordsSkipSwarmScanWithoutBees = v);
+        gate(builder
+                .comment("Many Simply Swords abilities periodically walk every entity in a dimension looking for leftover effects, even when no ability is running. Skip each walk only when none of the entity classes that cleanup can act on is tracked. Needs vanilla.skipScansWithoutMob. Server.")
+                .define("skipEmptyOrphanScans", true), v -> simplyswordsSkipEmptyOrphanScans = v);
         builder.pop();
 
         builder.comment("Celestisynth patches.").push("celestisynth");
@@ -3810,6 +3996,12 @@ public final class CoOConfig {
 
         builder.comment("SomakeSpells patches.").push("somakespells");
         gate(builder
+                .comment("SomakeSpells uses synchronized weak maps to pass modifier snapshots between two listeners for every item and curio attribute query. Carry the snapshot on that event and release it when the second listener reads it.")
+                .define("eventBaselines", true), v -> somakespellsEventBaselines = v);
+        gate(builder
+                .comment("The equipment rule engine builds two filtered lists even for unrelated items. Check the current rules against the item id first, leaving possible matches, upgrades and projected staff modifiers to the full engine.")
+                .define("skipRuleMiss", true), v -> somakespellsSkipRuleMiss = v);
+        gate(builder
                 .comment("Skip the connection spell tick for entities that are not part of a connection. SomakeSpells listens on the living tick event, which the game fires for every living entity on every single tick, and the first thing its handler does is ask that entity for its connection link data and its pending transfer queue. Neither of those is a capability lookup that can answer no cheaply: each one reaches into the entity's Forge persistent data, allocates a wrapper object and pulls out a compound tag that is almost never there, so a world with a few hundred mobs in it was throwing away four objects per mob per tick to find out that nothing is linked to anything. Links only exist while one of the three connection spells is running on a pair of entities, which is a handful of mobs at most and usually none at all. With this on the handler returns immediately unless the entity actually carries one of the mod's three connection tags, and an entity that does carry one is handled exactly as before. The client side of the tick, which the handler already refused to do anything with, now stops before the persistent data is touched at all.")
                 .define("skipUnlinkedConnectionTick", true), v -> somakespellsSkipUnlinkedConnectionTick = v);
         gate(builder
@@ -3908,6 +4100,9 @@ public final class CoOConfig {
         builder.pop();
 
         builder.comment("Mahou Tsukai patches.").push("mahoutsukai");
+        gate(builder
+                .comment("Scrying spells turn every entity tag into text to check a length limit. Skip formatting discarded capabilities and tags guaranteed to fit, and use the original check for the rest. Server.")
+                .define("boundScryingText", true), v -> mahoutsukaiBoundScryingText = v);
         gate(builder
                 .comment("Skip the borrowed authority tick on the client. Mahou Tsukai hangs fifteen separate effect handlers off the living tick event, so every one of them runs for every living entity in the world on both logical sides, and this is the one that costs something before it checks where it is. It resolves the mod's living mahou capability off the entity first, which means a capability dispatcher walk and a lazy optional unwrap wrapped in a try catch, and only then asks whether it is on the server. Everything the handler actually does is inside that server check, so on the client the whole lookup is thrown away. With this on the client side of the handler returns immediately. The server is untouched.")
                 .define("skipClientAuthorityTick", true), v -> mahoutsukaiSkipClientAuthorityTick = v);
@@ -4052,6 +4247,9 @@ public final class CoOConfig {
         gate(builder
                 .comment("Skip the Draugr Necromancer's minion count while it has nothing to fight. The necromancer's summon goal asks the world for every living entity in a hundred and twenty eight by thirty two by a hundred and twenty eight block box around it and counts the ones it owns, and it does that before checking whether it even has a living target, is not already casting, and is off cooldown, so an idle necromancer pays that whole sweep every other tick for a result it then ignores. With this on the sweep is skipped while the necromancer has no living target or is already casting, which are cases where the goal could never start anyway, and it runs exactly as before otherwise. Turn it off for stock behaviour.")
                 .define("leanNecromancerSummonCheck", true), v -> goetycataclysmLeanNecromancerSummonCheck = v);
+        gate(builder
+                .comment("The fabricator checks all loaded entities every tick for its Watcher limit. Skip the search below the limit and visit just tracked Watcher servants otherwise. Needs vanilla.skipScansWithoutMob. Server.")
+                .define("narrowFabricatorScan", true), v -> goetycataclysmNarrowFabricatorScan = v);
         gate(builder
                 .comment("Reset the pose of the Goety Cataclysm servant models, the Draugr Necromancer, the Flare Bomb and the Storm Serpent with a plain loop. They are copies of the newer Cataclysm models and rebuild a chain of Java streams over every part of the model, every frame, only to put each part back to its starting pose. With this on the same parts are reset the same way by walking the model directly. Client. Turn it off for stock behaviour.")
                 .define("leanPoseReset", true), v -> goetycataclysmLeanPoseReset = v);
@@ -4239,7 +4437,7 @@ public final class CoOConfig {
                 .comment("Ask the cheap question first when something takes damage. This mod listens to every single damage event in the game and runs up to seven \"is the victim immune to this\" checks through one shared helper, and that helper is not cheap: for each check it walks all six of the victim's equipment slots, and for every enchantment written on every one of those stacks it pulls the id string back out of the NBT and builds a fresh ResourceLocation out of it, namespace and path character validation included, just to compare it against one enchantment. Six of those seven checks are then immediately paired with a much cheaper question that decides the whole thing anyway, things like \"was this actually fire damage\" or \"was there even an attacker\", and the mod asks them in the wrong order, so a mob in enchanted armour pays the full armour walk seven times for every arrow, every tick of burning and every hit it takes, on a pack where hundreds of damage events can land in a single tick, only to be told at the end that the damage type never matched. With this on the cheap damage type question is asked first and the armour walk only happens when it can still change the outcome. The answer for every check is the same one the mod would have reached, because both halves are plain reads with no side effects, only the order changed. Turn it off for stock behaviour.")
                 .define("leanAttackChecks", true), v -> l2complementsLeanAttackChecks = v);
         gate(builder
-                .comment("Compare the enchantment id as a string instead of rebuilding it into a ResourceLocation for every entry. This mod overrides the maximum durability of every enchanted item in the game so its own armour durability enchantment can multiply it, and the lookup behind that override walks the item's whole enchantment list and, for every entry, parses the stored id string back into a new ResourceLocation with full namespace and path validation before comparing it. Nothing calls that override rarely: vanilla asks for maximum durability once per rendered stack per frame to work out the durability bar width and again for its colour, plus every damage check and every tooltip, so an open inventory of enchanted gear is hundreds of throwaway ResourceLocations a frame to answer a question that is almost always no. With this on the stored id is compared directly against the wanted id as a string, which is exactly the same comparison without the parsing or the allocation, and anything with an id written in the short form the parser would have expanded falls through to the mod's own code untouched. Turn it off for stock behaviour.")
+                .comment("Compare the enchantment id as a string instead of rebuilding it into a ResourceLocation for every entry. This mod overrides the maximum durability of every enchanted item in the game so its own armour durability enchantment can multiply it, and the lookup behind that override walks the item's whole enchantment list and, for every entry, parses the stored id string back into a new ResourceLocation with full namespace and path validation before comparing it. Nothing calls that override rarely: vanilla asks for maximum durability once per rendered stack per frame to work out the durability bar width and again for its colour, plus every damage check and every tooltip, so an open inventory of enchanted gear is hundreds of throwaway ResourceLocations a frame to answer a question that is almost always no. Compare the stored text with the registered namespace and path inside the mod's original loop. An omitted namespace still means minecraft. Turn it off for stock behaviour.")
                 .define("leanEnchantmentLookup", true), v -> l2complementsLeanEnchantmentLookup = v);
         gate(builder
                 .comment("Do not rebuild a tooltip that has nothing from this mod in it. This mod's tooltip handler replaces its own enchantment description lines with longer ones, and to do that it copies every line of the tooltip into a new wrapper object in a new list and parses the item's whole enchantment tag into a new map before it looks at whether any of those lines are even its own. Tooltips are rebuilt from scratch on every frame the item is hovered, and JEI rebuilds them again for its own panels, so every enchanted item anyone looks at pays that copy on every frame to find nothing and throw the copy away. With this on the item's enchantment tags are scanned for an id belonging to this mod first, which is a plain string check with no allocation, and the handler is skipped entirely when there is none. An item that does carry one of this mod's enchantments, and enchanted books that store them, go through the mod's own code exactly as before. Turn it off for stock behaviour.")

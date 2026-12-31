@@ -14,6 +14,7 @@ public final class HugeMethodSplitter {
     private static final Logger LOGGER = LogManager.getLogger("collections_of_optimizations");
     private static final int JIT_LIMIT = 8000;
     private static final int TARGET = 6000;
+    private static final int CALL_ROOM = 300;
 
     private HugeMethodSplitter() {
     }
@@ -21,8 +22,7 @@ public final class HugeMethodSplitter {
     public static void split(ClassNode owner) {
         List<MethodNode> added = new ArrayList<>();
         for (MethodNode method : new ArrayList<>(owner.methods)) {
-            if ((method.access & (Opcodes.ACC_ABSTRACT | Opcodes.ACC_NATIVE)) != 0 || method.name.startsWith("<")
-                    || Type.getReturnType(method.desc) != Type.VOID_TYPE) {
+            if ((method.access & (Opcodes.ACC_ABSTRACT | Opcodes.ACC_NATIVE)) != 0 || method.name.startsWith("<")) {
                 continue;
             }
             int size = size(method.instructions.toArray(), 0, method.instructions.size());
@@ -35,7 +35,7 @@ public final class HugeMethodSplitter {
                     LOGGER.info("Left {}.{} ({} bytes) whole, no safe place to cut it", owner.name, method.name, size);
                 } else {
                     added.addAll(parts);
-                    LOGGER.info("Cut {}.{} ({} bytes, over the JIT limit) into {} compilable parts", owner.name, method.name, size, parts.size());
+                    LOGGER.info("Cut {}.{} ({} bytes, over the JIT limit) into {} compilable parts", owner.name, method.name, size, parts.size() + 1);
                 }
             } catch (Throwable t) {
                 LOGGER.warn("Left {}.{} whole, splitting it failed", owner.name, method.name, t);
@@ -54,15 +54,10 @@ public final class HugeMethodSplitter {
             }
         }
         boolean isStatic = (method.access & Opcodes.ACC_STATIC) != 0;
-        Type[] args = Type.getArgumentTypes(method.desc);
-        int paramSlots = isStatic ? 0 : 1;
-        for (Type arg : args) {
-            paramSlots += arg.getSize();
-        }
+        int firstSlot = isStatic ? 0 : 1;
+        Type result = Type.getReturnType(method.desc);
 
-        method.maxStack += 4;
-        Frame<BasicValue>[] frames = new Analyzer<>(new BasicInterpreter()).analyze(owner.name, method);
-        method.maxStack -= 4;
+        Frame<BasicValue>[] frames = new Analyzer<>(new ExactTypes()).analyze(owner.name, method);
 
         List<int[]> edges = new ArrayList<>();
         List<int[]> successors = new ArrayList<>(n);
@@ -93,6 +88,22 @@ public final class HugeMethodSplitter {
             }
         }
 
+        for (int i = 0; i < n; i++) {
+            if (insns[i].getOpcode() == Opcodes.MONITORENTER) {
+                int[] guard = null;
+                for (TryCatchBlockNode block : method.tryCatchBlocks) {
+                    int start = at.get(block.start);
+                    if (start > i && (guard == null || start < guard[0])) {
+                        guard = new int[]{start, at.get(block.handler)};
+                    }
+                }
+                if (guard == null) {
+                    return null;
+                }
+                edges.add(new int[]{i, guard[1]});
+            }
+        }
+
         int[] crossing = new int[n + 2];
         for (int[] edge : edges) {
             int lo = Math.min(edge[0], edge[1]) + 1;
@@ -110,7 +121,7 @@ public final class HugeMethodSplitter {
         for (int p = 0; p < n; p++) {
             running += crossing[p];
             valid[p] = p > 0 && running == 0 && frames[p] != null && frames[p].getStackSize() == 0
-                    && liveIn[p].nextSetBit(paramSlots) < 0;
+                    && carried(frames[p], liveIn[p], firstSlot) != null;
         }
 
         int[] prefix = new int[n + 1];
@@ -140,16 +151,34 @@ public final class HugeMethodSplitter {
             return null;
         }
 
-        String partDesc = Type.getMethodDescriptor(Type.BOOLEAN_TYPE, args);
+        for (int[] segment : segments) {
+            if (prefix[segment[1]] - prefix[segment[0]] > JIT_LIMIT - CALL_ROOM) {
+                return null;
+            }
+        }
+
         int partAccess = Opcodes.ACC_PRIVATE | Opcodes.ACC_SYNTHETIC | (isStatic ? Opcodes.ACC_STATIC : 0);
         boolean itf = (owner.access & Opcodes.ACC_INTERFACE) != 0;
         List<MethodNode> parts = new ArrayList<>();
-        InsnList body = new InsnList();
         for (int k = 0; k < segments.size(); k++) {
             int a = segments.get(k)[0];
             int b = segments.get(k)[1];
-            String name = method.name + "$coo$part" + k;
-            MethodNode part = new MethodNode(partAccess, name, partDesc, null, method.exceptions.toArray(new String[0]));
+            Map<Integer, Type> taken = k == 0 ? null : carried(frames[a], liveIn[a], firstSlot);
+            MethodNode part = k == 0
+                    ? new MethodNode(method.access, method.name, method.desc, method.signature, method.exceptions.toArray(new String[0]))
+                    : new MethodNode(partAccess, partName(method, k), descriptor(result, taken), null, method.exceptions.toArray(new String[0]));
+            int argSlots = 0;
+            if (taken != null) {
+                List<VarInsnNode> stores = new ArrayList<>();
+                int slot = firstSlot;
+                for (Map.Entry<Integer, Type> value : taken.entrySet()) {
+                    part.instructions.add(new VarInsnNode(value.getValue().getOpcode(Opcodes.ILOAD), slot));
+                    stores.add(0, new VarInsnNode(value.getValue().getOpcode(Opcodes.ISTORE), value.getKey()));
+                    slot += value.getValue().getSize();
+                }
+                stores.forEach(part.instructions::add);
+                argSlots = slot;
+            }
             Map<LabelNode, LabelNode> map = new HashMap<>();
             for (LabelNode label : at.keySet()) {
                 map.put(label, new LabelNode());
@@ -165,57 +194,96 @@ public final class HugeMethodSplitter {
                         continue;
                     }
                 }
-                if (insn.getOpcode() == Opcodes.RETURN) {
-                    part.instructions.add(new InsnNode(Opcodes.ICONST_1));
-                    part.instructions.add(new InsnNode(Opcodes.IRETURN));
-                } else {
-                    part.instructions.add(insn.clone(map));
-                }
+                part.instructions.add(insn.clone(map));
             }
-            part.instructions.add(new InsnNode(Opcodes.ICONST_0));
-            part.instructions.add(new InsnNode(Opcodes.IRETURN));
             for (TryCatchBlockNode block : method.tryCatchBlocks) {
                 int start = at.get(block.start);
                 if (start >= a && start < b) {
                     part.tryCatchBlocks.add(new TryCatchBlockNode(map.get(block.start), map.get(block.end), map.get(block.handler), block.type));
                 }
             }
-            part.maxStack = method.maxStack + 2;
-            part.maxLocals = Math.max(method.maxLocals, paramSlots);
+            if (k + 1 < segments.size()) {
+                Map<Integer, Type> given = carried(frames[b], liveIn[b], firstSlot);
+                if (!isStatic) {
+                    part.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                }
+                given.forEach((slot, type) -> part.instructions.add(new VarInsnNode(type.getOpcode(Opcodes.ILOAD), slot)));
+                part.instructions.add(new MethodInsnNode(isStatic ? Opcodes.INVOKESTATIC : Opcodes.INVOKESPECIAL, owner.name,
+                        partName(method, k + 1), descriptor(result, given), itf));
+                part.instructions.add(new InsnNode(result.getOpcode(Opcodes.IRETURN)));
+            }
+            part.maxStack = Math.max(method.maxStack, method.maxLocals) + 2;
+            part.maxLocals = Math.max(method.maxLocals, argSlots);
             new Analyzer<>(new BasicVerifier()).analyze(owner.name, part);
             parts.add(part);
-
-            int slot = 0;
-            if (!isStatic) {
-                body.add(new VarInsnNode(Opcodes.ALOAD, 0));
-                slot = 1;
-            }
-            for (Type arg : args) {
-                body.add(new VarInsnNode(arg.getOpcode(Opcodes.ILOAD), slot));
-                slot += arg.getSize();
-            }
-            body.add(new MethodInsnNode(isStatic ? Opcodes.INVOKESTATIC : Opcodes.INVOKESPECIAL, owner.name, name, partDesc, itf));
-            LabelNode next = new LabelNode();
-            body.add(new JumpInsnNode(Opcodes.IFEQ, next));
-            body.add(new InsnNode(Opcodes.RETURN));
-            body.add(next);
         }
-        body.add(new InsnNode(Opcodes.RETURN));
 
-        MethodNode rewritten = new MethodNode(method.access, method.name, method.desc, method.signature, method.exceptions.toArray(new String[0]));
-        rewritten.instructions = body;
-        rewritten.maxStack = paramSlots + 2;
-        rewritten.maxLocals = Math.max(method.maxLocals, paramSlots);
-        new Analyzer<>(new BasicVerifier()).analyze(owner.name, rewritten);
-
-        method.instructions = body;
-        method.tryCatchBlocks = new ArrayList<>();
+        MethodNode head = parts.remove(0);
+        method.instructions = head.instructions;
+        method.tryCatchBlocks = head.tryCatchBlocks;
         method.localVariables = null;
         method.visibleLocalVariableAnnotations = null;
         method.invisibleLocalVariableAnnotations = null;
-        method.maxStack = rewritten.maxStack;
-        method.maxLocals = rewritten.maxLocals;
+        method.maxStack = head.maxStack;
+        method.maxLocals = head.maxLocals;
         return parts;
+    }
+
+    private static String partName(MethodNode method, int part) {
+        return method.name + "$coo$part" + part;
+    }
+
+    private static String descriptor(Type result, Map<Integer, Type> values) {
+        return Type.getMethodDescriptor(result, values.values().toArray(new Type[0]));
+    }
+
+    private static Map<Integer, Type> carried(Frame<BasicValue> frame, BitSet live, int firstSlot) {
+        Map<Integer, Type> values = new TreeMap<>();
+        for (int slot = live.nextSetBit(firstSlot); slot >= 0; slot = live.nextSetBit(slot + 1)) {
+            Type type = slot < frame.getLocals() ? frame.getLocal(slot).getType() : null;
+            if (type == null || type.equals(ExactTypes.UNSURE) || type.equals(ExactTypes.NULL)) {
+                return null;
+            }
+            values.put(slot, type);
+        }
+        return values.size() > 60 ? null : values;
+    }
+
+    private static final class ExactTypes extends BasicInterpreter {
+        private static final Type NULL = BasicInterpreter.NULL_TYPE;
+        private static final Type UNSURE = Type.getObjectType("coo/unsure");
+
+        private ExactTypes() {
+            super(Opcodes.ASM9);
+        }
+
+        @Override
+        public BasicValue newValue(Type type) {
+            return type != null && type.getSort() >= Type.ARRAY ? new BasicValue(type) : super.newValue(type);
+        }
+
+        @Override
+        public BasicValue binaryOperation(AbstractInsnNode insn, BasicValue first, BasicValue second) throws AnalyzerException {
+            if (insn.getOpcode() != Opcodes.AALOAD) {
+                return super.binaryOperation(insn, first, second);
+            }
+            Type array = first.getType();
+            return new BasicValue(array != null && array.getSort() == Type.ARRAY ? Type.getType(array.getDescriptor().substring(1)) : UNSURE);
+        }
+
+        @Override
+        public BasicValue merge(BasicValue first, BasicValue second) {
+            if (first.equals(second)) {
+                return first;
+            }
+            if (!first.isReference() || !second.isReference()) {
+                return BasicValue.UNINITIALIZED_VALUE;
+            }
+            if (first.getType().equals(NULL)) {
+                return second;
+            }
+            return second.getType().equals(NULL) || first.getType().equals(UNSURE) ? first : new BasicValue(UNSURE);
+        }
     }
 
     private static int[] successorsOf(AbstractInsnNode[] insns, int i, Map<LabelNode, Integer> at) {

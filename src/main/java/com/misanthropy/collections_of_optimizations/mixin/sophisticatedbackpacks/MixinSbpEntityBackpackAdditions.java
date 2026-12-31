@@ -1,5 +1,7 @@
 package com.misanthropy.collections_of_optimizations.mixin.sophisticatedbackpacks;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.misanthropy.collections_of_optimizations.CoOConfig;
 import com.misanthropy.collections_of_optimizations.mixin.vanilla.EntityPersistentDataAccessor;
 import net.minecraft.nbt.CompoundTag;
@@ -24,15 +26,15 @@ public abstract class MixinSbpEntityBackpackAdditions {
         return data != null && data.contains("sophisticatedbackpacks", Tag.TAG_COMPOUND);
     }
 
-    @Inject(method = "onLivingUpdate", at = @At("HEAD"), cancellable = true, require = 0)
-    private static void coo$skipEntitiesWithoutBackpackData(LivingEvent.LivingTickEvent event, CallbackInfo ci) {
-        if (!CoOConfig.sophisticatedbackpacksSkipEntityDataChecks) {
-            return;
+    @WrapMethod(method = "onLivingUpdate", require = 0)
+    private static void coo$skipEntitiesWithoutBackpackData(LivingEvent.LivingTickEvent event, Operation<Void> original) {
+        if (CoOConfig.sophisticatedbackpacksSkipEntityDataChecks) {
+            LivingEntity entity = event.getEntity();
+            if (entity != null && !coo$hasBackpackData(entity)) {
+                return;
+            }
         }
-        LivingEntity entity = event.getEntity();
-        if (entity != null && !coo$hasBackpackData(entity)) {
-            ci.cancel();
-        }
+        original.call(event);
     }
 
     @Inject(method = "removeBackpackUuid", at = @At("HEAD"), cancellable = true, require = 0)

@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.misanthropy.collections_of_optimizations.CoOConfig;
 import com.misanthropy.collections_of_optimizations.core.BossEntityScan;
+import com.misanthropy.collections_of_optimizations.core.EntityPresence;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.Entity;
 import net.unusual.blockfactorysbosses.procedures.BossesVFXProcedure;
@@ -27,6 +28,6 @@ public abstract class MixinBossesVfx {
         if (!CoOConfig.bossesriseLeanVfxScan) {
             return original.call(level);
         }
-        return BossEntityScan.matches(level);
+        return EntityPresence.trackedGroup(level, BossEntityScan.TYPES, original);
     }
 }
