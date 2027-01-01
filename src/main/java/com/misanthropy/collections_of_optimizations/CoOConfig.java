@@ -130,7 +130,6 @@ public final class CoOConfig {
     public static boolean fancymenuCacheScreenIdentifiers = true;
     public static boolean fancymenuMemoLocalSources = true;
 
-    public static boolean emfDropZeroAngerEntries = true;
     public static boolean emfCacheNbtPerTick = true;
     public static boolean emfParseTokensWithoutExceptions = true;
     public static boolean emfCompiledPatterns = true;
@@ -1520,9 +1519,6 @@ public final class CoOConfig {
         builder.pop();
 
         builder.comment("Entity Model Features patches.").push("emf");
-        gate(builder
-                .comment("Stop the anger time map growing one entry per neutral mob ever rendered.")
-                .define("dropZeroAngerEntries", true), v -> emfDropZeroAngerEntries = v);
         gate(builder
                 .comment("Remember each nbt() animation result per entity for one client tick instead of serialising the whole entity to NBT and regex matching it on every frame. Equipment or inventory changes show up at most one tick later. Client.")
                 .define("cacheNbtPerTick", true), v -> emfCacheNbtPerTick = v);
