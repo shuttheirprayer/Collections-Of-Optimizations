@@ -12,7 +12,6 @@ import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraftforge.client.ChunkRenderTypeSet;
-import net.minecraftforge.client.model.data.ModelData;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -32,11 +31,15 @@ public abstract class MixinFwaFastQuads {
         if (a < 1.0F || bufferSource == null || !FwaFastQuads.active()) {
             return;
         }
+        if (AnimationRenderer.shouldBeCulled(pose, bakedQuad)) {
+            ci.cancel();
+            return;
+        }
         Direction dir = bakedQuad.getDirection();
         float shade = blockData.isShaded() ? AnimationRenderer.getShade(dir.getStepX(), dir.getStepY(), dir.getStepZ(), pose) : 1.0F;
         ChunkRenderTypeSet renderTypes = blockData.getRenderTypes();
         if (renderTypes == null) {
-            renderTypes = Minecraft.getInstance().getBlockRenderer().getBlockModel(blockData.getBlockState()).getRenderTypes(blockData.getBlockState(), level.random, ModelData.EMPTY);
+            renderTypes = Minecraft.getInstance().getBlockRenderer().getBlockModel(blockData.getBlockState()).getRenderTypes(blockData.getBlockState(), level.random, blockData.getModelData());
         }
         int slot;
         if (renderTypes.contains(RenderType.translucent())) {

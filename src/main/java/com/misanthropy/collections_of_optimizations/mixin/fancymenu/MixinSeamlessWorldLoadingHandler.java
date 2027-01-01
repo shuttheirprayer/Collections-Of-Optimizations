@@ -7,15 +7,15 @@ import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
 
 @Pseudo
-@Mixin(targets = "de.keksuccino.fancymenu.customization.global.SeamlessWorldLoadingHandler", remap = false)
+@Mixin(targets = "de.keksuccino.fancymenu.customization.global.SeamlessWorldFrameCapture", remap = false)
 public abstract class MixinSeamlessWorldLoadingHandler {
 
     @ModifyConstant(
-            method = "captureFrameIfNeeded",
+            method = "copyFrameIfDue",
             constant = @Constant(longValue = 1000L),
             require = 0
     )
-    private static long coo$stretchCaptureInterval(long stock) {
+    private long coo$stretchCaptureInterval(long stock) {
         return CoOConfig.fancymenuSeamlessCaptureInterval * 1000L;
     }
 }

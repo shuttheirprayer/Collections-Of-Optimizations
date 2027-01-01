@@ -8,6 +8,7 @@ import fr.madu59.fwa.Animations;
 import fr.madu59.fwa.FancyWorldAnimationsClient;
 import fr.madu59.fwa.anims.Animation;
 import fr.madu59.fwa.rendering.AnimationRenderingContext;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -37,13 +38,13 @@ public abstract class MixinFwaLod {
         }
     }
 
-    @ModifyReturnValue(method = "shouldCancelBlockRendering", at = @At("RETURN"), remap = false)
-    private static boolean coo$bakeFar(boolean cancel, BlockPos pos) {
-        if (!FwaLod.enabled || !cancel) {
-            return cancel;
+    @ModifyReturnValue(method = "getStaticModel", at = @At("RETURN"), remap = false)
+    private static BakedModel coo$bakeFar(BakedModel model, BakedModel original, BlockPos pos) {
+        if (!FwaLod.enabled || model == original) {
+            return model;
         }
         Animation animation = FancyWorldAnimationsClient.animations.getAt(pos);
-        return animation == null || !animation.hasInfiniteAnimation() || !FwaLod.meshDecision((FwaLod.State) animation, pos);
+        return animation != null && animation.hasInfiniteAnimation() && FwaLod.meshDecision((FwaLod.State) animation, pos) ? original : model;
     }
 
     @ModifyReturnValue(method = "shouldCancelBlockEntityRendering", at = @At("RETURN"), remap = false)
