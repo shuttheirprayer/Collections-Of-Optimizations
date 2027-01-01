@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.misanthropy.collections_of_optimizations.CoOConfig;
 import einstein.subtle_effects.ticking.tickers.ChestBlockEntityTicker;
+import einstein.subtle_effects.util.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -30,7 +31,7 @@ public abstract class MixinChestTickerDryChest {
         if (CoOConfig.subtleeffectsDryChestTicker
                 && this.animationTicks == 0
                 && this.ticksSinceLastAnimation == 0
-                && !ChestBlockEntityTicker.isUnderwater((Level) level, pos)) {
+                && !Util.isUnderwater((Level) level, pos)) {
             return true;
         }
         return original.call(level, pos);
